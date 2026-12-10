@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "johnnymorganz.luau-lsp",
+    "evaera.vscode-rojo",
+    "eamodio.gitlens",
+    "github.vscode-pull-request-github",
+    "usernamehw.errorlens",
+    "yzhang.markdown-all-in-one",
+    "github.vscode-github-actions"
+  ]
+}

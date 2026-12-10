@@ -1,0 +1,81 @@
+# ==============================================================================
+# rpg-universo - .gitignore
+# ==============================================================================
+
+# --- Saidas de build descartaveis (Rojo / Studio) ---
+build/
+dist/
+out/
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json
+
+# --- Gerenciador de pacotes Wally (instalacao local reproduzivel via wally.lock) ---
+/Packages/
+src/ReplicatedStorage/Packages/*
+!src/ReplicatedStorage/Packages/.gitkeep
+ServerPackages/
+DevPackages/
+
+# --- Variaveis de ambiente, segredos e credenciais ---
+.env
+.env.*
+!.env.example
+secrets/
+*.secret
+*.secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.jks
+*.cookie
+*.cookies
+credentials.json
+service-account*.json
+.robloxrc
+
+# --- Logs e arquivos temporarios ---
+logs/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# --- Caches locais ---
+.cache/
+*.cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- Configuracoes privadas e arquivos de editor nao compartilhavel ---
+.vscode/*.local.json
+.vscode/ipch/
+*.local.*
+*.user
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# --- Arquivos do sistema operacional ---
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# --- Arquivos temporarios do Blender / ferramentas de assets ---
+*.blend1
+*.blend2
+*.kra~
+*.aup3-wal
+*.aup3-shm
+*.rpp-bak

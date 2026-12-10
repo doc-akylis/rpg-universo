@@ -1,0 +1,16 @@
+[package]
+name = "rpg-universo/rpg-universo"
+description = "RPG Multiplayer de Mundo Vivo (Roblox) - Manifesto de dependencias Luau."
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+[dependencies]
+# Nenhuma dependencia de gameplay adicionada na Fase 0.
+# Avaliar cada biblioteca individualmente (origem, licenca, manutencao e compatibilidade)
+# e registrar em docs/DEPENDENCIES.md antes de adicionar aqui.
+
+[server-dependencies]
+
+[dev-dependencies]

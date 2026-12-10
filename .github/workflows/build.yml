@@ -1,0 +1,73 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rojo-build:
+    name: Validate & Build Rojo Place (.rbxlx)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Rokit toolchain
+        uses: paradoxum-games/setup-rokit@29e6ee09651a3711e3a287a1037671d7b74db6d0 # v3
+        with:
+          version: "1.2.0"
+          cache: true
+
+      - name: Verify Rojo version
+        shell: bash
+        run: rojo --version
+
+      - name: Generate Rojo sourcemap
+        shell: bash
+        run: |
+          mkdir -p build
+          rojo sourcemap default.project.json --output build/sourcemap.json 2>&1 | tee build/rojo-sourcemap.log
+
+      - name: Build Rojo place artifact (.rbxlx)
+        shell: bash
+        run: |
+          rojo build default.project.json --output build/rpg-universo.rbxlx 2>&1 | tee build/rojo-build.log
+
+      - name: Verify build artifact integrity
+        shell: bash
+        run: |
+          if [ ! -s build/rpg-universo.rbxlx ]; then
+            echo "Erro: artefato build/rpg-universo.rbxlx nao foi gerado ou esta vazio." >&2
+            exit 1
+          fi
+          head -n 1 build/rpg-universo.rbxlx | grep -q '<roblox'
+          ls -lh build/rpg-universo.rbxlx build/sourcemap.json build/rojo-build.log
+
+      - name: Upload build artifact and audit logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rojo-build-audit-${{ github.run_id }}
+          path: |
+            build/rpg-universo.rbxlx
+            build/sourcemap.json
+            build/rojo-build.log
+            build/rojo-sourcemap.log
+          retention-days: 14
+          if-no-files-found: warn

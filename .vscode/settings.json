@@ -1,0 +1,56 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.associations": {
+    "*.luau": "luau"
+  },
+  "editor.tabSize": 4,
+  "editor.insertSpaces": false,
+  "[json]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[jsonc]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[yaml]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+  "[markdown]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "files.trimTrailingWhitespace": false
+  },
+  "luau-lsp.platform.type": "roblox",
+  "luau-lsp.sourcemap.enabled": true,
+  "luau-lsp.sourcemap.autogenerate": true,
+  "luau-lsp.sourcemap.rojoProjectFile": "default.project.json",
+  "luau-lsp.sourcemap.sourcemapFile": "sourcemap.json",
+  "luau-lsp.sourcemap.includeNonScripts": true,
+  "luau-lsp.ignoreGlobs": [
+    "**/_Index/**",
+    "Packages/**",
+    "ServerPackages/**",
+    "DevPackages/**",
+    "build/**"
+  ],
+  "Lua.workspace.ignoreDir": [
+    "src",
+    "tests",
+    "tools",
+    "Packages",
+    "ServerPackages",
+    "DevPackages"
+  ],
+  "Lua.diagnostics.disable": [
+    "lowercase-global"
+  ],
+  "errorLens.enabledDiagnosticLevels": [
+    "error",
+    "warning"
+  ]
+}
