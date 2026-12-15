@@ -662,7 +662,8 @@ Esta é uma das etapas mais importantes do projeto.
 * Preferências.  
 * Habilidades.  
 * Relações.  
-* Evolução própria e independente (`DEC-006` / `ADR 0007`: atributos, habilidades, objetivos, especializações e decisões autônomas, sem nivelamento automático obrigatório ao poder do jogador).  
+* Evolução própria e independente (`DEC-006` / `ADR 0007`: atributos, habilidades, objetivos, especializações e decisões autônomas, sem nivelamento automático obrigatório ao poder do jogador), **controlada por escolha explícita do jogador (`DEC-013` / `ADR 0014`)**.  
+* Morte permanente por escolhas/riscos assumidos, abandono por objetivos/personalidade/conflitos graves/quebra de confiança e tentativa circunstancial de resgate ou reencontro (`DEC-013` / `ADR 0014`).
 * Discordância.  
 * Afastamento.  
 * Abandono.
@@ -1754,20 +1755,20 @@ As decisões abaixo precisam ser resolvidas antes de determinadas implementaçõ
 | DEC-004 | Facções, organizações e autoridade coletiva — **APROVADA (`ADR 0005`)**; 10 pendências operacionais e hipóteses técnicas permanecem abertas *(limite padrão de party formalizado posteriormente em `DEC-005` / `ADR 0006`)* | Fases 2, 5, 6 *(co-principal)*, 7, 8, 10 *(co-principal)*, 11, 12, 14, 15 e 16 |
 | DEC-005 | Grupos e parties temporárias — **APROVADA (`ADR 0006`)**; limite padrão de 6 jogadores e regras aprovadas; 12 parâmetros operacionais permanecem pendentes | Fases 2, 5, 6, 7, 8, 9, 10 *(principal)*, 11, 14 e 15 |
 | DEC-006 | Sistema de progressão dos personagens — **APROVADA (`ADR 0007`)**; modelo híbrido multidimensional e 8 diretrizes fundamentais aprovados; 11 parâmetros operacionais permanecem pendentes | Fases 2, 3, 4, 5, 7, 8 *(principal)*, 9, 10, 14 e 15 |
-| DEC-007 | Consequências exatas da morte | Fases 8 e 9 |
-| DEC-008 | Quantidade e raridade dos personagens iniciais | Fase 3 |
-| DEC-009 | Quantidade de continentes no lançamento | Fases 6 e 12 |
-| DEC-010 | Envelhecimento e biologia das raças | Fase 3 |
-| DEC-011 | Parâmetros operacionais e políticos de organizações de jogadores *(permissão conceitual aprovada em `DEC-004` / `ADR 0005`; custos, limites, cargos e regras permanecem pendentes)* | Fase 10 |
-| DEC-012 | Romance, família e relações avançadas | Fases 5 e 10 |
-| DEC-013 | Morte permanente ou afastamento de companheiros | Fases 5 e 10 |
-| DEC-014 | Construção e propriedades de jogadores | Fases 10 e 11 |
-| DEC-015 | Frequência e duração de eventos globais | Fases 6 e 16 |
-| DEC-016 | Quantidade de finais e encerramentos | Fase 7 |
-| DEC-017 | Conteúdo após o encerramento narrativo | Fases 7 e 16 |
-| DEC-018 | Regras de PvP, guerras e recompensas | Fases 8 e 10 |
-| DEC-019 | Comunicação e ferramentas sociais | Fase 10 |
-| DEC-020 | Idiomas e localização | Fases 14 e 15 |
+| DEC-007 | Morte e consequências dos personagens — **APROVADA (`ADR 0008`)**; morte permanente excepcional, perda de recursos/equipamentos temporários/progresso da atividade, recuperação podendo exigir missão/atividade e consequências por contexto; parâmetros numéricos pendentes | Fases 2, 7, 8 *(principal)*, 9 e 10 |
+| DEC-008 | Catálogo inicial de personagens e raridades — **APROVADA (`ADR 0009`)**; 21–50 personagens iniciais, crescimento por grandes atualizações, 5 raridades sem limitar potencial, categoria + pesos individuais e exclusividade por conta; taxas e estatísticas pendentes | Fases 2, 3 *(principal)* e 12 |
+| DEC-009 | Escala do universo no lançamento — **APROVADA (`ADR 0010`)**; 1 continente principal + regiões menores/dimensões, acesso condicional/narrativo a dimensões, expansão híbrida + eventos do mundo e exploração de áreas perigosas sem bloqueio artificial; quantidades exatas pendentes | Fases 6 *(principal)*, 9, 12 e 16 |
+| DEC-010 | Envelhecimento e biologia das raças — **APROVADA (`ADR 0011`)**; efeitos graduais em atributos/aparência/comportamento, expectativas de vida moderadamente distintas, regras próprias integradas ao tempo do mundo e sem influência direta na progressão *(ambiguidade `1-c` × `3-a` registrada)* | Fases 3 *(principal)*, 5, 6 e 8 |
+| DEC-011 | Regras operacionais e políticas das organizações — **APROVADA (`ADR 0012`)**; requisitos combinados de criação, hierarquia ampla em 4 eixos, sucessão personalizável com limites, regras distintas de fusão/dissolução com oficiais e independentes desvinculadas *(ambiguidade registrada)* | Fases 10 *(principal)*, 11 e 14 |
+| DEC-012 | Romance, família e relações avançadas — **APROVADA (`ADR 0013`)**; sistema social completo (amizade, rivalidade, romance, casamento, família, descendentes), NPCs e jogadores com regras distintas, evolução contextual, impacto no mundo e conformidade Roblox | Fases 5 *(co-principal)*, 10 *(co-principal)* e 14 |
+| DEC-013 | Morte, afastamento e autonomia dos companheiros — **APROVADA (`ADR 0014`)**; morte permanente por risco/escolhas, abandono por objetivos/personalidade/conflitos/quebra de confiança, resgate/reencontro circunstancial e evolução independente opcional controlada pelo jogador *(refina `DEC-006`)* | Fases 5 *(principal)*, 7, 8 e 10 |
+| DEC-014 | Construção de propriedades e estabelecimentos — **APROVADA (`ADR 0015`)**; construção ampla e detalhada (pessoal e coletiva) em áreas próprias/coletivas/territoriais, preservando separação frente à gestão simplificada da `DEC-003`; protótipo espacial pendente | Fases 10, 11 *(principal)* e 14 |
+| DEC-015 | Ciclo ambiental e eventos globais — **APROVADA (`ADR 0016`)**; dia/noite variável, clima dinâmico com extremos regionais, estações completas e eventos globais (calendário/condições/imprevisíveis; pequenos frequentes + grandes raros) integrados a `DEC-001`/`DEC-002` | Fases 6 *(principal)*, 11 e 16 |
+| DEC-016 | Finais e encerramento da jornada — **APROVADA (`ADR 0017`)**; finais personalizados em estrutura aberta composicional avaliando toda a trajetória, impacto no mundo e legado | Fases 2 e 7 *(principal)* |
+| DEC-017 | Conteúdo após o encerramento da campanha — **APROVADA (`ADR 0018`)**; continuidade no mesmo mundo com consequências do final, novos arcos/eventos/regiões/desafios e novas jornadas independentes com compartilhamento limitado de recursos *(sem violar `CONT-002`)* | Fases 2, 7 *(co-principal)* e 16 *(co-principal)* |
+| DEC-018 | PvP e conflitos entre jogadores — **APROVADA (`ADR 0019`)**; PvP em grande parte do mundo com zonas seguras/regras contextuais, duelos personalizáveis, consequências respeitando `DEC-007`, criminalidade contextual e guerras territoriais persistentes | Fases 8 *(co-principal)*, 10 *(co-principal)* e 14 |
+| DEC-019 | Comunicação e ferramentas sociais — **APROVADA (`ADR 0020`)**; 6 canais contextuais, voz integrada via plataforma Roblox, amigos/bloqueio/denúncia/grupos/perfis e moderação ampla *(complementa `DEC-005`)* | Fases 10 *(principal)* e 14 |
+| DEC-020 | Idiomas e localização — **APROVADA (`ADR 0021`)**; `pt-BR`, `en` e `es` no lançamento, estrutura `i18n` desde a Fase 1, expansão contínua e localização cultural completa | Fases 1, 14 *(co-principal)* e 15 *(co-principal)* |
 
 Recomendação: registrar as decisões em `docs/decisions/`, sem bloquear o trabalho que não dependa delas.
 

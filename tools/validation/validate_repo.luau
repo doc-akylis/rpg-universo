@@ -3,6 +3,8 @@
 --[=[
 	Script de validacao de estrutura, configuracoes, arquivos proibidos e segredos.
 	Executavel fora do Roblox Studio via Lune (`lune run tools/validation/validate_repo.luau`).
+	Suporta modo isolado para testes de seguranca:
+	`lune run tools/validation/validate_repo.luau -- --scan-dir <diretorio>`
 ]=]
 
 local fs = require("@lune/fs")
@@ -74,20 +76,19 @@ local REQUIRED_FILES: { string } = {
 	"docs/decisions/README.md",
 }
 
-local IGNORED_SCAN_DIRS: { [string]: boolean } = {
+-- Exclusoes por caminho relativo exato a partir da raiz do repositorio.
+-- Diretorios homonimos em outros caminhos (ex.: docs/Packages, src/Core/build) continuam sendo inspecionados.
+local IGNORED_SCAN_PATHS: { [string]: boolean } = {
 	[".git"] = true,
 	["build"] = true,
 	["dist"] = true,
 	["Packages"] = true,
+	["src/ReplicatedStorage/Packages"] = true,
 	["ServerPackages"] = true,
 	["DevPackages"] = true,
 }
 
 local FORBIDDEN_FILENAMES: { [string]: boolean } = {
-	[".env"] = true,
-	[".env.local"] = true,
-	[".env.production"] = true,
-	[".env.development"] = true,
 	[".robloxrc"] = true,
 	["credentials.json"] = true,
 }
@@ -133,6 +134,17 @@ local function endsWith(text: string, suffix: string): boolean
 		return false
 	end
 	return string.sub(text, #text - #suffix + 1) == suffix
+end
+
+local function isForbiddenEnvFilename(entryName: string): boolean
+	local lower = string.lower(entryName)
+	if lower == ".env.example" then
+		return false
+	end
+	if lower == ".env" then
+		return true
+	end
+	return string.sub(lower, 1, 5) == ".env."
 end
 
 local function checkStructure()
@@ -198,31 +210,35 @@ local function checkConfigFiles()
 	end
 end
 
-local function scanDirectory(dirPath: string)
-	local entries = fs.readDir(dirPath)
+local function scanDirectory(baseRoot: string, relDir: string)
+	local currentFsDir = if relDir == "" then baseRoot else `{baseRoot}/{relDir}`
+	local entries = fs.readDir(currentFsDir)
 	for _, entryName in entries do
-		local fullPath = if dirPath == "." then entryName else `{dirPath}/{entryName}`
-		if fs.isDir(fullPath) then
-			if not IGNORED_SCAN_DIRS[entryName] then
-				scanDirectory(fullPath)
+		local relPath = if relDir == "" then entryName else `{relDir}/{entryName}`
+		local fsPath = if baseRoot == "." then relPath else `{baseRoot}/{relPath}`
+
+		if fs.isDir(fsPath) then
+			if not IGNORED_SCAN_PATHS[relPath] then
+				scanDirectory(baseRoot, relPath)
 			end
-		elseif fs.isFile(fullPath) then
-			if FORBIDDEN_FILENAMES[entryName] then
-				recordFailure(`Arquivo proibido presente no repositorio: {fullPath}`)
+		elseif fs.isFile(fsPath) then
+			local lowerName = string.lower(entryName)
+			if isForbiddenEnvFilename(entryName) or FORBIDDEN_FILENAMES[lowerName] then
+				recordFailure(`Arquivo proibido presente no repositorio: {relPath}`)
 			end
 			for _, ext in FORBIDDEN_EXTENSIONS do
-				if endsWith(string.lower(entryName), ext) then
-					recordFailure(`Extensao proibida presente no repositorio: {fullPath}`)
+				if endsWith(lowerName, ext) then
+					recordFailure(`Extensao proibida presente no repositorio: {relPath}`)
 				end
 			end
 
 			-- Nao escanear este proprio arquivo de definicao de padroes de segredo
-			if fullPath ~= "tools/validation/validate_repo.luau" then
-				local ok, content = pcall(fs.readFile, fullPath)
+			if relPath ~= "tools/validation/validate_repo.luau" then
+				local ok, content = pcall(fs.readFile, fsPath)
 				if ok and type(content) == "string" then
 					for _, rule in SECRET_PATTERNS do
 						if string.find(content, rule.pattern) ~= nil then
-							recordFailure(`Possivel segredo ({rule.name}) detectado em: {fullPath}`)
+							recordFailure(`Possivel segredo ({rule.name}) detectado em: {relPath}`)
 						end
 					end
 				end
@@ -231,9 +247,29 @@ local function scanDirectory(dirPath: string)
 	end
 end
 
-checkStructure()
-checkConfigFiles()
-scanDirectory(".")
+local scanOnlyDir: string? = nil
+local args = process.args
+for idx = 1, #args do
+	if args[idx] == "--scan-dir" then
+		scanOnlyDir = args[idx + 1]
+		if scanOnlyDir == nil or scanOnlyDir == "" then
+			recordFailure("Parametro --scan-dir exige um caminho de diretorio valido.")
+		end
+		break
+	end
+end
+
+if scanOnlyDir ~= nil then
+	if not fs.isDir(scanOnlyDir) then
+		recordFailure(`Diretorio informado em --scan-dir nao existe: {scanOnlyDir}`)
+	else
+		scanDirectory(scanOnlyDir, "")
+	end
+else
+	checkStructure()
+	checkConfigFiles()
+	scanDirectory(".", "")
+end
 
 if #failures > 0 then
 	stdio.ewrite(`\nValidacao falhou com {#failures} problema(s).\n`)

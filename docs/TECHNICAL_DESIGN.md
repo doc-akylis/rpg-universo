@@ -2,7 +2,7 @@
 
 # **RPG Multiplayer de Mundo Vivo — Roblox**
 
-**Versão:** 1.7 (Harmonizado + ADRs 0002–0007 / DEC-001–DEC-006)  
+**Versão:** 1.8 (Harmonizado + ADRs 0002–0021 / DEC-001–DEC-020)  
 **Status:** Documento técnico inicial harmonizado  
 **Linguagem principal:** Luau  
 **Plataforma:** Roblox  
@@ -685,7 +685,7 @@ A decisão de produto **`DEC-001` está formalmente aprovada pelo usuário**:
   * Não depender de execução contínua de scripts quando não existem servidores ativos.  
   * Não simular individualmente todas as ações de todos os NPCs durante longos períodos offline.  
   * Não permitir que falhas técnicas no processamento offline gerem consequências irreversíveis ou inconsistentes.  
-  * Não alterar decisões de produto ainda pendentes (`DEC-007` a `DEC-020`).
+  * Não alterar decisões de produto já aprovadas (`DEC-001` a `DEC-020`) nem fixar parâmetros operacionais ou técnicos ainda pendentes.
 
 ## **10.2. Diretriz arquitetural recomendada: simulação híbrida em três níveis *(Detalhes técnicos sujeitos ao protótipo [`PROTO-001`](./prototypes/PROTO-001-hybrid-world-simulation.md))***
 
@@ -842,24 +842,29 @@ Fluxo conceitual:
 
 * **Arquitetura modular de progressão (`Progression Service` como conceito lógico / proposta arquitetural provisória):** a progressão deve ser arquitetada de forma modular para combinar nível geral, evolução natural + distribuição de pontos em atributos (com árvores de especialização), aquisição e estágios de domínio/transformação de habilidades, experiências significativas, desenvolvimento passivo consolidável pelo jogador e reconhecimento/títulos contextuais e regionais — sem limite máximo numérico tradicional, porém respeitando limites práticos e raciais. A `DEC-006` **não** estabelece que toda a progressão deva obrigatoriamente residir em um único serviço nem fixa antecipadamente módulos, interfaces ou responsabilidades técnicas definitivas.
 * **Separação explícita de dimensões:** atributos, habilidades/domínio, personalidade, potencial individual e evolução autônoma de NPCs companheiros devem permanecer dimensões distintas, porém interligadas; a distribuição definitiva de responsabilidades técnicas e interfaces entre serviços ou módulos será definida na etapa técnica correspondente, sem acoplamento prematuro.
-* **Evolução independente de NPCs companheiros:** o estado de progressão de companheiros NPC deve operar independentemente do nível ou poder do jogador, permitindo desenvolvimento próprio de atributos, habilidades, objetivos, especializações e decisões autônomas.
+* **Evolução independente de NPCs companheiros:** o estado de progressão de companheiros NPC opera independentemente do nível ou poder do jogador, permitindo desenvolvimento próprio de atributos, habilidades, objetivos, especializações e decisões autônomas — **subordinado à escolha explícita do jogador (`DEC-013` / [`ADR 0014`](./decisions/0014-dec-013-morte-afastamento-e-autonomia-dos-companheiros.md))** quanto a habilitar ou não essa evolução independente.
+* **Separação frente ao envelhecimento (`DEC-010` / [`ADR 0011`](./decisions/0011-dec-010-envelhecimento-e-biologia-das-racas.md)):** a idade biológica não altera diretamente ganho de experiência, aquisição ou domínio de habilidades; eventuais modificadores biológicos etários devem operar em camada separada da progressão permanente *(ambiguidade `1-c` × `3-a` sujeita à validação do usuário)*.
 * **Autoridade exclusiva do servidor:** todo cálculo e concessão de evolução, consolidação de desenvolvimento passivo, mudança de especialização, redistribuição controlada, desbloqueio/alteração de potencial ou habilidades raras, perdas excepcionais de progressão e ajuste de recompensas multiplayer por participação/contribuição (`DEC-005`) devem ser validados e persistidos exclusivamente no servidor, isolados por `PlayerProfile.Slots[SlotId]` (`CONT-002`).
 * **Preservação das oito diretrizes fundamentais:** a arquitetura e o futuro balanceamento devem garantir que nível geral não equivalha a poder absoluto, que vantagens de jornada não gerem invencibilidade absoluta (permitindo compensação por estratégia, domínio, compatibilidade e circunstâncias) e que perdas permanentes ocorram apenas em situações excepcionais justificadas narrativa e mecanicamente.
 
-## **12.4. PvP e PvE**
+## **12.4. PvP e PvE (`DEC-018` APROVADA VIA [`ADR 0019`](./decisions/0019-dec-018-pvp-e-conflitos-entre-jogadores.md))**
 
 O balanceamento deverá permitir regras diferentes para PvP e PvE.
 
 Personagens muito poderosos poderão receber normalização contextual em situações competitivas.
 
-As regras não deverão prejudicar artificialmente a experiência narrativa. As regras específicas de PvP, guerras e recompensas permanecem **decisão pendente (`DEC-018`)**.
+As regras não deverão prejudicar artificialmente a experiência narrativa. Conforme `DEC-018` (`ADR 0019`), o `Combat Service` e o `Social Service` devem suportar autoritativamente:
+* Classificação de zonas e contextos (`SafeZone`, `OpenPvP`, `Duel`, `WarZone`) para PvP permitido em grande parte do mundo com zonas seguras claras.
+* Duelos consensuais com regras personalizáveis e recompensas opcionais, isolados do sistema de criminalidade.
+* Sistema contextual de criminalidade, investigação, punições e consequências políticas para ataques injustificados.
+* Guerras organizadas por territórios e recursos com consequências persistentes (`DEC-004` / `DEC-011`), sempre respeitando as políticas contextuais de morte da `DEC-007`. *(Recompensas, percentuais de perda, tempos de punição e fórmulas permanecem pendentes no `ADR 0019` §11.)*
 
-## **12.5. Morte Contextual (`COM-010` — `DIV-004`)**
+## **12.5. Morte Contextual (`COM-010` — `DIV-004` · `DEC-007` APROVADA VIA [`ADR 0008`](./decisions/0008-dec-007-morte-e-consequencias-dos-personagens.md))**
 
-* **Responsabilidade arquitetural:** a detecção autoritativa de derrota e a classificação do contexto (`OpenWorld`, `Dungeon`, `PvPDuel`, `PvPArena`, entre outros) pertencem a um submódulo dedicado **`Combat/DeathResolver`** coordenado pelo **`Combat Service`**.  
-* **Desacoplamento por contratos e eventos:** ao confirmar uma derrota no servidor, `DeathResolver` emite o evento estruturado `PlayerDied` (contendo `UserId`, `SlotId`, contexto e causa) e aciona políticas parametrizadas de consequência por meio de contratos dos serviços responsáveis (`Inventory Service`, `Quest Service`, `Dungeon Service`, `World Service` / reputação), sem que o `Combat Service` manipule diretamente inventário ou persistência.  
-* **Justificativa:** evita criar um serviço isolado redundante para um evento intrinsecamente originado no combate/sobrevivência, preservando fronteiras limpas entre domínios.  
-* **Decisões pendentes preservadas:** as penalidades exatas por contexto, perda/desgaste de itens e eventual morte permanente de personagens ou companheiros permanecem **decisões pendentes (`DEC-007` e `DEC-013`)** e não devem ser fixadas em código antes da aprovação formal.
+* **Responsabilidade arquitetural:** a detecção autoritativa de derrota e a classificação do contexto (`OpenWorld`, `Combat`, `Dungeon`, `PvP`, `PvPDuel`, entre outros) pertencem a um submódulo dedicado **`Combat/DeathResolver`** coordenado pelo **`Combat Service`**, distinguindo formalmente **derrota, incapacitação, morte, resgate, recuperação e morte permanente excepcional**.  
+* **Desacoplamento por contratos e eventos:** ao confirmar uma derrota no servidor, `DeathResolver` emite o evento estruturado `PlayerDied` (contendo `UserId`, `SlotId`, contexto e causa) e aciona políticas parametrizadas de consequência por meio de contratos dos serviços responsáveis (`Inventory Service` para recursos/equipamentos temporários, `Quest Service` para progresso da atividade e eventuais missões/atividades de recuperação, `Dungeon Service`, `World Service` / reputação), sem que o `Combat Service` manipule diretamente inventário ou persistência.  
+* **Justificativa:** evita criar um serviço isolado redundante para um evento intrinsecamente originado no combate/sobrevivência, preservando fronteiras limpas entre domínios e garantindo que falhas técnicas ou desconexões involuntárias nunca acionem morte permanente.  
+* **Pendências operacionais preservadas:** probabilidades de morte permanente excepcional, percentuais de perda, durações de recuperação e critérios de morte permanente de companheiros (`DEC-013` / `ADR 0014`) permanecem como pendências operacionais e não devem ser fixados em código sem especificação formal.
 
 ---
 
@@ -964,20 +969,21 @@ O sistema de party deverá permanecer independente dos sistemas de combate e de 
 
 *(Os 12 parâmetros operacionais ainda não definidos — quórum/desempate de votação, fórmulas de distribuição/sinergia, tolerância de reconexão, distância de separação, critérios de sucessão, permissões específicas de inventário coletivo, limites por atividade especial e regras de fundação de organização — permanecem pendentes no [`ADR 0006` §8](./decisions/0006-dec-005-grupos-e-parties-temporarias.md).)*
 
-## **14.5. Facções globais, organizações de jogadores e autoridade coletiva (`DEC-004` APROVADA VIA [`ADR 0005`](./decisions/0005-dec-004-faccoes-organizacoes-e-autoridade-coletiva.md))**
+## **14.5. Facções globais, organizações de jogadores e autoridade coletiva (`DEC-004` / [`ADR 0005`](./decisions/0005-dec-004-faccoes-organizacoes-e-autoridade-coletiva.md) e `DEC-011` / [`ADR 0012`](./decisions/0012-dec-011-regras-operacionais-e-politicas-das-organizacoes.md))**
 
-### **Requisitos de produto aprovados (`DEC-004`)**
+### **Requisitos de produto aprovados (`DEC-004` e `DEC-011`)**
 
-* **Modelo dual:** convivência entre **facções globais permanentes** (liderança máxima mantida por NPCs para garantir continuidade institucional mesmo sem jogadores online — `DEC-001`) e **organizações criadas por jogadores** (afiliadas a uma facção global ou independentes, com vantagens e desvantagens contextuais).  
+* **Modelo dual:** convivência entre **facções globais permanentes** (liderança máxima mantida por NPCs para garantir continuidade institucional mesmo sem jogadores online — `DEC-001`) e **organizações criadas por jogadores** (afiliadas a uma facção global ou independentes — totalmente desvinculadas das facções globais conforme `DEC-011`, com ambiguidade sobre interações diplomáticas/comerciais registrada no `ADR 0012` §7).  
+* **Fundação, hierarquia e governança (`DEC-011`):** criação exige requisitos combinados de progressão, participantes e custo; estrutura hierárquica ampla abrangendo funções políticas, militares, econômicas e administrativas; sucessão personalizável pelo líder respeitando limites e funções obrigatórias; fusão e dissolução com regras distintas podendo exigir aprovação de oficiais.
 * **Participação, autoridade e limites:** jogadores podem filiar-se diretamente a facções globais, integrar organizações afiliadas ou independentes, trocar de filiação (com consequências possíveis proporcionais à posição, histórico e circunstâncias da saída — não punições automáticas, conforme `ADR 0005` §4.3.1 Rev. `1.1`) e conquistar cargos estratégicos; a autonomia administrativa das organizações **nunca** concede controle arbitrário sobre personagens, decisões individuais, inventários ou patrimônio particular dos membros.  
-* **Conflitos, patrimônio coletivo e ciclos de vida:** organizações podem declarar guerras, formar alianças e disputar territórios/recursos inclusive dentro da mesma facção global; **patrimônio coletivo** (sedes, instalações, territórios) é estritamente separado do **patrimônio particular** (`DEC-003`), de modo que perdas coletivas não removem bens pessoais; perdas isoladas não causam dissolução automática; facções globais podem sofrer decadência, cisões, golpes, rupturas e desaparecimento histórico (`DEC-002`).
+* **Conflitos, patrimônio coletivo e ciclos de vida:** organizações podem declarar guerras, formar alianças e disputar territórios/recursos inclusive dentro da mesma facção global; **patrimônio coletivo** (sedes, instalações, construções coletivas `DEC-014`, territórios) é estritamente separado do **patrimônio particular** (`DEC-003`), de modo que perdas coletivas não removem bens pessoais; perdas isoladas não causam dissolução automática; facções globais podem sofrer decadência, cisões, golpes, rupturas e desaparecimento histórico (`DEC-002`).
 
 ### **Implicações arquiteturais e pendências técnicas *(não convertidas em contratos finais)***
 
-> **Separação de governança:** as 10 pendências operacionais listadas no [`ADR 0005` §5.4](./decisions/0005-dec-004-faccoes-organizacoes-e-autoridade-coletiva.md) (custos, limites, cargos, guerra/conquista, deserção/traição, dissolução/fusão/sucessão, relação independentes × facções globais e limites de cargos estratégicos) permanecem **abertas**.
+> **Separação de governança:** as pendências operacionais listadas nos [`ADR 0005` §5.4](./decisions/0005-dec-004-faccoes-organizacoes-e-autoridade-coletiva.md) e [`ADR 0012` §11](./decisions/0012-dec-011-regras-operacionais-e-politicas-das-organizacoes.md) (custos, limites, quóruns de oficiais, fórmulas de sucessão, guerra/conquista e alcance exato da desvinculação de independentes) permanecem **abertas**.
 
-* **Fronteira de serviços:** `World/Organizations/` coordena facções globais, lideranças NPC, território e diplomacia macro; `Social Service` coordena criação, cargos internos, representantes, relações e ciclo de vida das organizações de jogadores; `Economy Service` isola tesouraria/patrimônio coletivo do patrimônio pessoal (`DEC-003`); `Persistence Service` mantém chaves compartilhadas organizacionais separadas de `PlayerProfile.Slots[SlotId]`.  
-* **Concorrência e propagação:** alterações de tesouraria coletiva, controle territorial, guerras e cisões exigem controle otimista em `DataStoreService`, reconciliação entre servidores (`Event Service`) e auditoria server-side contra abuso administrativo.
+* **Fronteira de serviços:** `World/Organizations/` coordena facções globais, lideranças NPC, território e diplomacia macro; `Social Service` coordena fundação atômica, RBAC de cargos nos 4 eixos, fila de sucessão configurável, votações de oficiais para fusão/dissolução e comunicação social (`DEC-019`); `Economy Service` isola tesouraria/patrimônio coletivo do patrimônio pessoal (`DEC-003`); `Persistence Service` mantém chaves compartilhadas organizacionais separadas de `PlayerProfile.Slots[SlotId]`.  
+* **Concorrência e propagação:** alterações de tesouraria coletiva, controle territorial, construções coletivas (`DEC-014`), guerras (`DEC-018`) e cisões exigem controle otimista em `DataStoreService`, reconciliação entre servidores (`Event Service`) e auditoria server-side contra abuso administrativo.
 
 ---
 
@@ -1428,22 +1434,29 @@ Não marcar como concluído algo que foi apenas parcialmente implementado.
 
 # **23\. DECISÕES TÉCNICAS QUE EXIGEM PROTÓTIPO OU APROVAÇÃO FORMAL**
 
-As seguintes decisões técnicas **não** deverão ser consideradas definitivas sem testes/protótipos e registro formal em ADR (além das decisões de produto ainda pendentes `DEC-007` a `DEC-020` do GDD §21 / Roadmap §22):
+As seguintes decisões técnicas **não** deverão ser consideradas definitivas sem testes/protótipos e registro formal em ADR *(todas as 20 decisões de produto `DEC-001` a `DEC-020` estão formalmente aprovadas via `ADR 0002` a `ADR 0021`, permanecendo abertas suas pendências operacionais e técnicas abaixo)*:
 
 * Framework comportamental dos NPCs (ex.: validação de Utility AI).  
-* Parâmetros e validação empírica da simulação híbrida em 3 níveis e da simulação econômica fora de regiões ativas (decisão de produto **`DEC-001` aprovada via ADR 0002**; detalhes de implementação sujeitos a [`PROTO-001`](./prototypes/PROTO-001-hybrid-world-simulation.md)).  
-* Estratégia técnica de variantes geográficas, redirecionamento de NPCs/missões/rotas e eventos globais transformadores para localidades permanentemente colapsáveis (decisão de produto **`DEC-002` aprovada via ADR 0003**; sem parâmetros técnicos ou lista de localidades definidos nesta fase).  
-* Modelo de apuração *lazy* limitada de renda passiva/problemas operacionais offline, representação espacial multiplayer de propriedades e equilíbrio anti-inflacionário (decisão de produto **`DEC-003` aprovada via ADR 0004**; 13 parâmetros operacionais permanecem pendentes).  
-* Consistência distribuída de patrimônio coletivo, controle territorial, sedes defensivas e resolução multi-servidor de guerras/cisões de facções e organizações (decisão de produto **`DEC-004` aprovada via ADR 0005**; 10 pendências operacionais permanecem abertas).  
-* Parâmetros operacionais e consistência concorrente de inventário coletivo, sorteio de saque, tolerância de reconexão e limites por atividade especial de parties temporárias (decisão de produto **`DEC-005` aprovada via ADR 0006** com limite padrão de 6 jogadores; 12 parâmetros operacionais permanecem pendentes).  
-* Parâmetros numéricos, curvas de experiência, escalas de limites práticos/raciais, árvores definitivas de atributos, estágios de domínio, custos de redistribuição e cadência de evolução independente de companheiros (decisão de produto **`DEC-006` aprovada via ADR 0007**; 11 parâmetros operacionais permanecem pendentes).  
+* Parâmetros e validação empírica da simulação híbrida em 3 níveis e da simulação econômica fora de regiões ativas (`DEC-001` / `ADR 0002`; implementação sujeita a [`PROTO-001`](./prototypes/PROTO-001-hybrid-world-simulation.md)).  
+* Estratégia técnica de variantes geográficas, redirecionamento de NPCs/missões/rotas e eventos globais transformadores para localidades permanentemente colapsáveis (`DEC-002` / `ADR 0003`).  
+* Modelo de apuração *lazy* limitada de renda passiva/problemas operacionais offline, representação espacial multiplayer de propriedades e equilíbrio anti-inflacionário (`DEC-003` / `ADR 0004`; 13 parâmetros operacionais pendentes).  
+* Consistência distribuída de patrimônio coletivo, controle territorial, sedes defensivas, votações de oficiais, fusão/dissolução e resolução multi-servidor de guerras/cisões (`DEC-004` / `ADR 0005` e `DEC-011` / `ADR 0012`).  
+* Consistência concorrente de inventário coletivo, sorteio de saque, tolerância de reconexão e limites por atividade especial de parties temporárias (`DEC-005` / `ADR 0006`; 12 parâmetros operacionais pendentes).  
+* Parâmetros numéricos, curvas de experiência, escalas de limites práticos/raciais, árvores definitivas de atributos, estágios de domínio, custos de redistribuição e cadência de evolução independente opcional de companheiros (`DEC-006` / `ADR 0007` e `DEC-013` / `ADR 0014`).  
+* Contrato de morte contextual, recuperação e auditoria anti-falha para morte permanente excepcional (`DEC-007` / `ADR 0008`).  
+* Registro transacional de exclusividade do catálogo por conta em `Account` vs. `Slots` (`DEC-008` / `ADR 0009`).  
+* Particionamento de places, streaming espacial do continente principal/regiões menores e desbloqueio condicional/narrativo de dimensões (`DEC-009` / `ADR 0010`).  
+* Camada desacoplada de modificadores biológicos etários sincronizada com o relógio mundial (`DEC-010` / `ADR 0011` — sujeita à validação da ambiguidade `1-c` × `3-a`).  
+* Grafo contextual de relações sociais/familiares, consentimento explícito jogador × jogador e conformidade integral com políticas Roblox (`DEC-012` / `ADR 0013`).  
+* Protótipo de serialização compacta, validação territorial/colisão e streaming de construções físicas detalhadas individuais e coletivas (`DEC-014` / `ADR 0015`).  
+* Distribuição, persistência e deduplicação multi-servidor do ciclo ambiental, clima sistêmico, estações e eventos globais (`DEC-015` / `ADR 0016`).  
+* Compactação/particionamento do histórico narrativo para avaliação composicional de finais e fronteira transacional controlada de recursos compartilháveis pós-campanha sem violar `CONT-002` (`DEC-016` / `ADR 0017` e `DEC-017` / `ADR 0018`).  
+* Validação server-side de zonas PvP/seguras, duelos, criminalidade contextual e guerras territoriais multi-servidor (`DEC-018` / `ADR 0019`).  
+* Roteamento cross-server dos 6 canais contextuais dentro das cotas do `MessagingService`, integração oficial de voz/filtragem Roblox e moderação auditável (`DEC-019` / `ADR 0020`).  
+* Arquitetura `i18n` baseada em chaves estruturadas desde a Fase 1 (suportando `pt-BR`, `en`, `es` no lançamento, textos composicionais e validação automatizada de chaves ausentes — `DEC-020` / `ADR 0021`).  
 * Modelo definitivo de memória de NPCs e compactação histórica.  
-* Arquitetura de dimensões com geometria não euclidiana simulada.  
-* Estratégia de instanciamento de dungeons.  
-* Distribuição, persistência e deduplicação de eventos globais.  
-* Estratégia de armazenamento e particionamento do histórico narrativo.  
-* Limites de NPCs ativos e orçamentos de desempenho (benchmarks reais).  
-* Estratégia de replicação de estados complexos.  
+* Arquitetura de dimensões com geometria não euclidiana simulada e estratégia de instanciamento de dungeons.  
+* Limites de NPCs ativos, orçamentos de desempenho (benchmarks reais) e estratégia de replicação de estados complexos.  
 * Avaliação de `ProfileStore` vs. solução dedicada para perfis individuais (Roadmap Fase 2).
 
 Cada decisão relevante deverá ser registrada em ADR em `docs/decisions/`.

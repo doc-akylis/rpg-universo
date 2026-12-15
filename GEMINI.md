@@ -16,12 +16,12 @@ Este arquivo complementa e espelha as diretrizes permanentes definidas em [`AGEN
 
 1. `docs/GDD.md` (GDD v2.0): visão, regras e requisitos do produto.
 2. `docs/DEVELOPMENT_ROADMAP.md` (Roadmap Mestre v1.0): fases, prioridades, dependências e entregáveis.
-3. `docs/TECHNICAL_DESIGN.md` (TDD v1.1): arquitetura técnica geral.
-4. `docs/decisions/` (ADRs aprovados — índice em `docs/decisions/README.md`): decisões técnicas específicas, **podendo substituir o TDD somente no escopo explicitamente documentado**.
+3. `docs/TECHNICAL_DESIGN.md` (TDD v1.8): arquitetura técnica geral.
+4. `docs/decisions/` (ADRs aprovados `0001`–`0021` — índice em `docs/decisions/README.md`): decisões técnicas específicas, **podendo substituir o TDD somente no escopo explicitamente documentado**.
 5. Código implementado e validado (`src/`, `tests/`): implementação subordinada aos documentos vigentes.
 6. Relatórios (`docs/`, incluindo `docs/IMPLEMENTATION_STATUS.md` e `docs/DOCUMENTATION_HARMONIZATION_REPORT.md`): evidências e registros, sem autoridade para modificar decisões.
 
-Nunca altere regras aprovadas do GDD sem proposta formal e aprovação prévia. Nunca transforme decisões pendentes (`GDD §21`, `Roadmap §22`, `TDD §23`) em decisões definitivas sem autorização.
+Nunca altere regras aprovadas do GDD sem proposta formal e aprovação prévia. Nunca transforme pendências operacionais ou técnicas (`GDD §21`, `Roadmap §22` — `DEC-001`–`DEC-020` aprovadas via `ADRs 0002`–`0021`, `TDD §23`) em decisões definitivas sem autorização.
 
 ---
 

@@ -138,6 +138,11 @@ A cutscene deverá transmitir a sensação de que aquela história realmente aco
 
 **Diretriz:** a avaliação divina é um elemento narrativo de encerramento, não um torneio PvP nem uma disputa de poder entre jogadores.
 
+### **2.4.1. Finais composicionais e pós-campanha (`DEC-016` e `DEC-017` aprovadas)**
+
+* **Estrutura aberta de finais (`DEC-016` — [`ADR 0017`](./decisions/0017-dec-016-finais-e-encerramento-da-jornada.md)):** não existe obrigação de um único final fixo nem quantidade rígida fechada. Os finais são personalizados e compostos por diferentes resultados e consequências, avaliando toda a trajetória relevante — escolhas, relações (`DEC-012`), companheiros (`DEC-013`), reputação, facções/organizações (`DEC-004`/`DEC-011`), conquistas, missões, impacto no mundo e legado (incluindo resultados raros ou inesperados).
+* **Continuidade pós-campanha (`DEC-017` — [`ADR 0018`](./decisions/0018-dec-017-conteudo-apos-encerramento-da-campanha.md)):** concluir a campanha principal não encerra a experiência. O jogador pode continuar jogando com o mesmo personagem no mesmo mundo — que reflete as consequências do final — com novos arcos narrativos, eventos, regiões e desafios. Também pode iniciar novas jornadas independentes com outros personagens, com possibilidade controlada de compartilhar alguns recursos entre jornadas sem violar a independência dos slots *(lista e limites de recursos compartilháveis permanecem pendentes)*.
+
 ---
 
 # **3\. SISTEMA DE PERSONAGENS**
@@ -165,6 +170,14 @@ Cada personagem terá:
 
 A identidade sorteada será permanente naquele slot.
 
+### **3.1.1. Envelhecimento e biologia das raças (`DEC-010` aprovada)**
+
+Conforme [`ADR 0011`](./decisions/0011-dec-010-envelhecimento-e-biologia-das-racas.md):
+* O envelhecimento integra o funcionamento do mundo, com regras biológicas próprias por raça acopladas ao tempo do mundo.
+* Cada raça possui expectativa de vida própria, com **diferenças moderadas** (sem tornar todas equivalentes).
+* O envelhecimento produz **efeitos graduais em atributos, aparência e comportamento**, respeitando a biologia de cada raça.
+* **Regra de progressão:** a idade **não** influencia diretamente a progressão (experiência, aquisição e domínio de habilidades da `DEC-006`). *(Ambiguidade operacional registrada no `ADR 0011` §7 sobre o alcance de modificadores biológicos em atributos frente ao equilíbrio de combate/progressão — sujeita a validação do usuário.)*
+
 ## **3.2. Sistema de slots**
 
 Cada slot representará uma jornada independente.
@@ -187,6 +200,8 @@ Cada slot terá seus próprios:
 Os slots não poderão ser tratados como simples alterações de aparência de um mesmo personagem.
 
 A intenção é permitir que um jogador tenha diferentes identidades e experiências dentro do universo.
+
+* **Compatibilidade com exclusividade (`DEC-008`) e pós-campanha (`DEC-017`):** cada personagem do catálogo é exclusivo por conta (sem duplicados), enquanto cada slot preserva identidade, progressão e histórico independentes. Eventual compartilhamento limitado de recursos entre jornadas (`DEC-017`) nunca poderá comprometer a individualidade dos slots nem criar progressão indevida.
 
 ## **3.3. Sorteio cinematográfico**
 
@@ -218,6 +233,14 @@ Entretanto, raridade não deverá significar que personagens menos raros tenham 
 A diferença deverá estar principalmente na identidade, no estilo de jogo, nas habilidades, nas dificuldades e nas possibilidades de desenvolvimento.
 
 Nenhum personagem deverá ser inútil.
+
+### **3.4.1. Regras oficiais do catálogo e raridades (`DEC-008` aprovada)**
+
+Conforme [`ADR 0009`](./decisions/0009-dec-008-catalogo-inicial-de-personagens-e-raridades.md):
+* **Dimensão inicial e crescimento:** catálogo inicial entre **21 e 50 personagens**, com crescimento principal por **grandes atualizações**.
+* **Categorias e significado da raridade:** existirão **cinco (5) categorias de raridade**, combinando características, identidade, história e possibilidades **sem limitar o potencial de desenvolvimento** do personagem (`DEC-006`).
+* **Probabilidades:** definidas por **categoria geral, com pesos individuais** por personagem *(percentuais, taxas e fórmulas permanecem pendentes)*.
+* **Exclusividade por conta:** **não haverá personagens duplicados**; cada personagem do catálogo é exclusivo por conta (sem confundir personagem duplicado com cópia visual/cosmética, slots independentes ou personagens distintos que compartilham raça/habilidades; eventual conceito de variantes alternativas permanece questão de design em aberto).
 
 ## **3.5. Personalidade e evolução comportamental**
 
@@ -365,7 +388,7 @@ A progressão deverá preservar a identidade inicial, sem impedir que o personag
 7. Perdas permanentes precisam ser excepcionais, justificadas e coerentes com a narrativa.
 8. NPCs companheiros devem possuir progressão independente e não precisam acompanhar automaticamente o poder do jogador.
 
-*(Parâmetros numéricos, fórmulas, escalas, quantidade de pontos por nível, árvores definitivas, estágios de domínio, custos de redistribuição e probabilidades permanecem pendentes conforme `ADR 0007` §10.)*
+*(Parâmetros numéricos, fórmulas, escalas, quantidade de pontos por nível, árvores definitivas, estágios de domínio, custos de redistribuição e probabilidades permanecem pendentes conforme `ADR 0007` §10. Nota de refinamento `DEC-013` / [`ADR 0014`](./decisions/0014-dec-013-morte-afastamento-e-autonomia-dos-companheiros.md): a evolução independente dos NPCs companheiros passa a ser uma opção controlada pela escolha explícita do jogador.)*
 
 ---
 
@@ -394,6 +417,13 @@ Cada continente deverá possuir características próprias:
 O mundo deverá transmitir a sensação de escala e diversidade encontrada em grandes RPGs de mundo aberto.
 
 A expansão deverá ocorrer progressivamente, sem exigir que todo o universo esteja pronto antes do lançamento.
+
+### **5.1.1. Escala no lançamento e expansão (`DEC-009` aprovada)**
+
+Conforme [`ADR 0010`](./decisions/0010-dec-009-escala-do-universo-no-lancamento.md):
+* **Núcleo de lançamento:** **um continente principal** complementado por **outras regiões menores ou dimensões acessíveis** (sem exigir múltiplos continentes completos no lançamento).
+* **Expansão híbrida:** combina **novas regiões menores e grandes expansões**, podendo também ser **motivada por acontecimentos do mundo** (`DEC-001`, `DEC-002`, `DEC-015`).
+* **Exploração livre sem bloqueios artificiais:** jogadores poderão explorar **regiões perigosas desde cedo**, sem barreiras artificiais baseadas apenas em nível; o jogo deverá comunicar os riscos adequadamente e deixar o perigo real e as consequências atuarem como fatores principais de restrição.
 
 ## **5.2. Regiões**
 
@@ -507,6 +537,8 @@ O jogador deverá aprender a interpretar o ambiente.
 
 O desafio estará em descobrir como a dimensão funciona e utilizar suas regras a seu favor.
 
+* **Acesso às dimensões (`DEC-009` — [`ADR 0010`](./decisions/0010-dec-009-escala-do-universo-no-lancamento.md)):** as dimensões não funcionam apenas como mapas avulsos — são acessíveis por **condições especiais** e **integradas à progressão narrativa**, sendo descobertas ao longo da jornada.
+
 ---
 
 # **7\. NPCs E SIMULAÇÃO SOCIAL**
@@ -596,6 +628,14 @@ As relações deverão ser dinâmicas e contextuais.
 
 Um NPC poderá gostar de determinado jogador e, ao mesmo tempo, discordar de suas decisões.
 
+### **7.4.1. Romance, família e relações avançadas (`DEC-012` aprovada)**
+
+Conforme [`ADR 0013`](./decisions/0013-dec-012-romance-familia-e-relacoes-avancadas.md):
+* **Sistema social completo:** contempla amizade, rivalidade, romance, casamento, família, possibilidade de descendentes (com regras próprias compatíveis com a biologia e o envelhecimento das raças — `DEC-010`) e vínculos sociais complexos.
+* **NPCs e jogadores:** suporta relacionamentos com NPCs e entre jogadores, com **regras e possibilidades diferentes** para cada caso.
+* **Evolução contextual e impacto:** as relações evoluem com base em **personalidade, memória, confiança e experiências** (nunca apenas contadores numéricos), influenciando decisões, reputação, alianças, missões e acontecimentos do mundo.
+* **Segurança e conformidade Roblox:** respeito integral às políticas da plataforma, com consentimento explícito, bloqueio e controles adequados para interações entre jogadores *(parâmetros de afinidade, herança e regras detalhadas permanecem pendentes)*.
+
 ## **7.5. Companheiros recrutáveis**
 
 O jogador poderá recrutar NPCs para acompanhá-lo.
@@ -615,7 +655,13 @@ Eles não deverão funcionar como equipamentos ambulantes.
 
 Poderão discordar do jogador, recusar determinadas ações, desenvolver vínculos, abandonar o grupo ou tomar decisões próprias, conforme regras narrativas e de sistema.
 
-A possibilidade de morte permanente de companheiros permanece pendente de definição.
+### **7.5.1. Morte, afastamento e autonomia dos companheiros (`DEC-013` aprovada)**
+
+Conforme [`ADR 0014`](./decisions/0014-dec-013-morte-afastamento-e-autonomia-dos-companheiros.md):
+* **Morte permanente por risco:** companheiros podem **morrer permanentemente** conforme as escolhas e os riscos assumidos pelo jogador (nunca de forma arbitrária ou por falha técnica).
+* **Afastamento e abandono:** companheiros podem abandonar o jogador por **objetivos pessoais, personalidade e acontecimentos**, incluindo **conflitos graves e quebra de confiança**; o afastamento não equivale necessariamente à morte, podendo o companheiro seguir sua própria trajetória.
+* **Resgate e reencontro:** o jogador pode tentar resgatar ou reencontrar o companheiro, com resultado dependente das circunstâncias narrativas.
+* **Evolução independente opcional (refinamento de `DEC-006`):** os companheiros podem evoluir por conta própria, **mas o jogador deverá definir se deseja permitir essa evolução independente**, escolha que o sistema respeitará obrigatoriamente *(frequência, probabilidades de morte e custos de resgate permanecem pendentes)*.
 
 ---
 
@@ -628,6 +674,15 @@ O mundo deverá continuar funcionando mesmo quando determinado jogador estiver a
 A simulação não precisará executar cada NPC em tempo real permanentemente.
 
 O sistema poderá utilizar atualizações por eventos, simulação resumida e processamento periódico.
+
+### **8.1.1. Ciclo ambiental, estações e eventos globais (`DEC-015` aprovada)**
+
+Conforme [`ADR 0016`](./decisions/0016-dec-015-ciclo-ambiental-e-eventos-globais.md):
+* **Ciclo de dia e noite variável:** influenciado por regiões e acontecimentos especiais.
+* **Clima dinâmico sistêmico:** produz efeitos reais sobre NPCs, criaturas, economia e exploração, incluindo **fenômenos extremos com consequências regionais**.
+* **Estações completas:** impactos econômicos, ecológicos, sociais e narrativos.
+* **Eventos globais em múltiplas escalas:** disparados por combinação de **calendário, condições do mundo e acontecimentos imprevisíveis**, alternando **eventos pequenos frequentes** e **grandes eventos raros** de impacto proporcional.
+* **Compatibilidade (`DEC-001` / `DEC-002`):** integrados à simulação híbrida offline por atualização agregada/recuperação temporal e subordinados ao modelo misto de colapso regional *(durações, probabilidades e fórmulas permanecem pendentes)*.
 
 ## **8.2. Três camadas de consequência**
 
@@ -742,7 +797,7 @@ Conforme formalizado em [`docs/decisions/0005-dec-004-faccoes-organizacoes-e-aut
 * **Conflitos, patrimônio coletivo e território:** organizações podem declarar guerras, formar alianças e disputar territórios e recursos — **inclusive entre organizações vinculadas à mesma facção global**, gerando consequências políticas e diplomáticas. Sedes, instalações, propriedades e territórios coletivos são **estritamente distintos** do patrimônio particular dos integrantes (`DEC-003`): a perda de uma sede ou território não implica perda automática dos bens pessoais dos membros.  
 * **Ciclos de vida:** organizações podem prosperar, entrar em decadência, recuperar-se, reorganizar-se, realizar sucessão de liderança, fundir-se ou dissolver-se (sem dissolução automática por perda isolada). Facções globais podem sofrer decadência, divisões internas, golpes, rupturas políticas e desaparecimento em grandes acontecimentos históricos (`DEC-001` e `DEC-002`).
 
-*(Parâmetros específicos de criação, custos, cargos, promoção/destituição, mudança de afiliação, guerra/conquista territorial, proteção/recuperação de propriedades, deserção/traição, dissolução/fusão/sucessão, relação entre independentes e facções globais e limites de cargos estratégicos permanecem pendentes no `ADR 0005` §5.4 e em `DEC-011`.)*
+*(Regras operacionais e políticas formalizadas em `DEC-011` / [`ADR 0012`](./decisions/0012-dec-011-regras-operacionais-e-politicas-das-organizacoes.md): criação exige requisitos de **progressão, participantes e custo**; estrutura hierárquica **ampla** abrangendo funções políticas, militares, econômicas e administrativas; **sucessão personalizável pelo líder** respeitando limites e funções obrigatórias; **fusão e dissolução com regras distintas**, podendo exigir **aprovação dos oficiais** conforme a situação; e **organizações independentes totalmente desvinculadas das facções globais**, preservando distinção entre filiação formal/independência institucional e eventuais interações diplomáticas/comerciais — ambiguidade registrada no `ADR 0012` §7 para validação do usuário. Parâmetros numéricos, custos, quóruns e limites permanecem pendentes no `ADR 0005` §5.4 e `ADR 0012` §11.)*
 
 ---
 
@@ -865,6 +920,7 @@ Conforme formalizado em [`docs/decisions/0004-dec-003-propriedades-negocios-e-re
 * **Manutenção periódica contextualizada:** problemas operacionais podem se acumular e reduzir a produtividade; o jogador pode manter ou recuperar a operação por meio de atividades e missões variadas com contexto narrativo (como reposição de recursos, questões com fornecedores, proteção de entregas/rotas, reparos ou encomendas especiais — exemplos conceituais).  
 * **Respeito ao tempo do jogador:** não haverá obrigação de login diário, e ausências prolongadas não deverão provocar perda automática e integral do patrimônio.  
 * **Integração com o mundo vivo (`DEC-001` e `DEC-002`):** os negócios respondem a oferta/demanda regional, recursos, rotas comerciais, crises, segurança regional, atuação de NPCs/organizações e evolução offline; a destruição permanente de uma cidade ou região (`DEC-002`) poderá afetar negócios locais, preservando a continuidade das jornadas dos jogadores *(regras específicas de proteção, transferência, compensação ou falência, bem como limites, preços e fórmulas, permanecem pendentes no ADR `0004`)*.
+* **Construção física de propriedades e estabelecimentos (`DEC-014` — [`ADR 0015`](./decisions/0015-dec-014-construcao-de-propriedades-e-estabelecimentos.md)):** jogadores e organizações podem realizar **construção física ampla e detalhada** (materiais, dimensões, estruturas e funcionalidades, não limitada a modelos prontos), incluindo estruturas complexas e **instalações coletivas** (organizações, comunidades e alianças) em áreas próprias, coletivas e territoriais conforme direitos e influência. Mantêm-se estritamente separados construção física, propriedade/posse, administração econômica simplificada (`DEC-003`), manutenção, funcionamento offline e direitos territoriais *(catálogo de materiais, limites e custos permanecem pendentes)*.
 
 ---
 
@@ -906,6 +962,15 @@ Personagens muito poderosos na experiência PvE não deverão dominar automatica
 Poderão existir ajustes contextuais, normalização de atributos e regras específicas para arenas e modos competitivos.
 
 O balanceamento PvP não deverá eliminar a fantasia de poder existente no PvE e na narrativa.
+
+### **11.3.1. Regras oficiais de PvP e conflitos entre jogadores (`DEC-018` aprovada)**
+
+Conforme [`ADR 0019`](./decisions/0019-dec-018-pvp-e-conflitos-entre-jogadores.md):
+* **PvP contextual em mundo aberto:** permitido em **grande parte do mundo**, equilibrado por **zonas seguras** e regras contextuais (não restrito apenas a arenas).
+* **Duelos:** duelos com **regras personalizáveis** e **recompensas opcionais**.
+* **Consequências variáveis (`DEC-007`):** derrota e penalidades variam conforme local, atividade e tipo de conflito (PvP individual, duelo, crime, guerra organizada, disputa territorial), sempre respeitando `DEC-007`.
+* **Criminalidade contextual:** ataques injustificados acionam sistema de **criminalidade, investigação, punições e consequências políticas**.
+* **Guerras persistentes (`DEC-004` / `DEC-011`):** guerras por **territórios e recursos** produzem **consequências persistentes** no mundo *(recompensas, percentuais de perda, tempos de punição e fórmulas permanecem pendentes)*.
 
 ## **11.4. Multiplayer híbrido**
 
@@ -949,7 +1014,13 @@ Exemplos:
 
 A morte em uma dungeon perigosa poderá ter consequências diferentes de uma derrota em um duelo amistoso.
 
-A possibilidade de morte permanente de personagens ou companheiros não está definida.
+### **12.1. Regras oficiais de morte e consequências (`DEC-007` aprovada)**
+
+Conforme [`ADR 0008`](./decisions/0008-dec-007-morte-e-consequencias-dos-personagens.md):
+* **Morte permanente excepcional:** a morte permanente poderá ocorrer apenas em **situações excepcionais** (nunca como consequência comum, arbitrária ou causada por falha técnica).
+* **Distinção de estados:** o sistema distingue claramente **derrota, incapacitação, morte, resgate e recuperação**.
+* **Consequências parciais e contextuais:** o jogador poderá perder **recursos, equipamentos temporários e progresso da atividade**, com regras diferenciadas por contexto (**exploração, combate, dungeon, PvP e duelos** — compatibilizadas com `DEC-002` e `DEC-018`).
+* **Recuperação ativa:** a recuperação poderá exigir uma **missão ou atividade de recuperação** do próprio personagem *(probabilidades, percentuais de perda, durações e fórmulas permanecem pendentes)*.
 
 **Diretriz:** a morte deverá gerar tensão e consequência, mas não poderá tornar o jogo frustrante a ponto de destruir injustamente uma jornada longa.
 
@@ -1229,6 +1300,13 @@ Também deverão ser considerados recursos de acessibilidade, como:
 * Controles personalizáveis quando viável.  
 * Alternativas para informações transmitidas apenas por áudio ou cor.
 
+### **16.1. Idiomas e localização (`DEC-020` aprovada)**
+
+Conforme [`ADR 0021`](./decisions/0021-dec-020-idiomas-e-localizacao.md):
+* **Idiomas no lançamento:** **português brasileiro (`pt-BR`), inglês (`en`) e espanhol (`es`)**.
+* **Preparação desde a fundação:** arquitetura preparada desde o início para expansão contínua de idiomas e revisão cultural.
+* **Localização completa:** inclui contexto cultural, nomes, expressões, interfaces e conteúdo narrativo (não limitada à tradução literal; idiomas futuros, fornecedores e calendário permanecem pendentes).
+
 ---
 
 # **17\. SEGURANÇA, MODERAÇÃO E INTEGRIDADE**
@@ -1248,6 +1326,14 @@ Por ser um jogo multiplayer na plataforma Roblox, o projeto deverá considerar d
 * Monitoramento de comportamentos abusivos.
 
 Sistemas sociais e de comunicação deverão respeitar as ferramentas de segurança e as políticas da plataforma.
+
+### **17.1. Comunicação e ferramentas sociais (`DEC-019` aprovada)**
+
+Conforme [`ADR 0020`](./decisions/0020-dec-019-comunicacao-e-ferramentas-sociais.md), complementando o chat e ferramentas táticas de party da `DEC-005`:
+* **Canais contextuais:** **proximidade, região, organização, facção, privado e global**.
+* **Voz integrada:** respeitando integralmente os recursos, permissões e controles da plataforma Roblox.
+* **Ferramentas sociais:** **amigos, convites, bloqueio, denúncia, grupos sociais e perfis públicos**.
+* **Segurança e moderação amplas:** filtragem obrigatória da plataforma, controles de privacidade, anti-spam e mecanismos de denúncia integrados desde a fundação *(limites de mensagens, retenção e filtros específicos permanecem pendentes)*.
 
 A segurança não deverá ser tratada como uma etapa final.
 
@@ -1513,31 +1599,34 @@ Recomendação: progressão híbrida.
 
 Definir exatamente quais recursos, equipamentos, missões, relações e oportunidades poderão ser afetados em cada contexto.
 
+*(Status de governança — `DEC-007`: **APROVADA** em 2026-12-11 via [`ADR 0008`](./decisions/0008-dec-007-morte-e-consequencias-dos-personagens.md) — morte permanente excepcional, perda de recursos/equipamentos temporários/progresso da atividade, recuperação podendo exigir missão/atividade e consequências por contexto em §12.1; parâmetros numéricos permanecem pendentes.)*
+
 **7\. Catálogo de personagens**
 
 Definir quantidade inicial, categorias de raridade, probabilidades, personagens secretos e critérios de equilíbrio.
+
+*(Status de governança — `DEC-008`: **APROVADA** em 2026-12-11 via [`ADR 0009`](./decisions/0009-dec-008-catalogo-inicial-de-personagens-e-raridades.md) — 21 a 50 personagens iniciais, crescimento por grandes atualizações, 5 raridades sem limitar potencial, categoria + pesos individuais e exclusividade por conta em §3.4.1; taxas e estatísticas permanecem pendentes.)*
 
 **8\. Escala do universo**
 
 Definir a quantidade de continentes e dimensões no lançamento e o ritmo de expansão.
 
-## **Prioridade intermediária**
+*(Status de governança — `DEC-009`: **APROVADA** em 2026-12-11 via [`ADR 0010`](./decisions/0010-dec-009-escala-do-universo-no-lancamento.md) — 1 continente principal + regiões menores/dimensões, acesso condicional/narrativo a dimensões, expansão híbrida + eventos do mundo e exploração de áreas perigosas sem bloqueio artificial em §5.1.1 e §6.4; quantidades exatas e calendário permanecem pendentes.)*
 
-* Biologia, envelhecimento e cultura das raças.  
-* Criação e dissolução de organizações.  
-* Relações amorosas, amizades, rivalidades e famílias.  
-* Morte, afastamento e autonomia de companheiros.  
-* Guerras e conflitos entre jogadores.  
-* Construção de propriedades e estabelecimentos.  
-* Ciclo de dia e noite.  
-* Clima e estações.  
-* Eventos sazonais.  
-* Frequência e duração de eventos globais.  
-* Quantidade de finais e critérios de encerramento.  
-* Conteúdo após a conclusão da campanha.  
-* Comunicação e ferramentas de segurança.  
-* Localização e idiomas.  
-* Métricas de desempenho e telemetria.
+## **Prioridade intermediária *(todas as decisões de produto `DEC-010` a `DEC-020` APROVADAS em 2026-12-11; parâmetros operacionais e técnicos permanecem pendentes)***
+
+* Biologia, envelhecimento e cultura das raças — **APROVADA (`DEC-010` / [`ADR 0011`](./decisions/0011-dec-010-envelhecimento-e-biologia-das-racas.md))** *(ambiguidade `1-c` × `3-a` registrada para validação)*.  
+* Criação e dissolução de organizações — **APROVADA (`DEC-011` / [`ADR 0012`](./decisions/0012-dec-011-regras-operacionais-e-politicas-das-organizacoes.md))** *(ambiguidade de desvinculação total registrada para validação)*.  
+* Relações amorosas, amizades, rivalidades e famílias — **APROVADA (`DEC-012` / [`ADR 0013`](./decisions/0013-dec-012-romance-familia-e-relacoes-avancadas.md))**.  
+* Morte, afastamento e autonomia de companheiros — **APROVADA (`DEC-013` / [`ADR 0014`](./decisions/0014-dec-013-morte-afastamento-e-autonomia-dos-companheiros.md))** *(refina `DEC-006`: evolução independente opcional controlada pelo jogador)*.  
+* Guerras e conflitos entre jogadores — **APROVADA (`DEC-018` / [`ADR 0019`](./decisions/0019-dec-018-pvp-e-conflitos-entre-jogadores.md))**.  
+* Construção de propriedades e estabelecimentos — **APROVADA (`DEC-014` / [`ADR 0015`](./decisions/0015-dec-014-construcao-de-propriedades-e-estabelecimentos.md))**.  
+* Ciclo de dia e noite, clima, estações e eventos globais — **APROVADA (`DEC-015` / [`ADR 0016`](./decisions/0016-dec-015-ciclo-ambiental-e-eventos-globais.md))**.  
+* Quantidade de finais e critérios de encerramento — **APROVADA (`DEC-016` / [`ADR 0017`](./decisions/0017-dec-016-finais-e-encerramento-da-jornada.md))**.  
+* Conteúdo após a conclusão da campanha — **APROVADA (`DEC-017` / [`ADR 0018`](./decisions/0018-dec-017-conteudo-apos-encerramento-da-campanha.md))**.  
+* Comunicação e ferramentas de segurança — **APROVADA (`DEC-019` / [`ADR 0020`](./decisions/0020-dec-019-comunicacao-e-ferramentas-sociais.md))**.  
+* Localização e idiomas — **APROVADA (`DEC-020` / [`ADR 0021`](./decisions/0021-dec-020-idiomas-e-localizacao.md))**.  
+* Métricas de desempenho e telemetria *(pendência técnica / TDD §23)*.
 
 ---
 

@@ -10,8 +10,8 @@ Em caso de conflito ou dúvida, consulte e respeite estritamente esta ordem de p
 
 1. **GDD** (`docs/GDD.md` — v2.0): visão, regras e requisitos do produto.
 2. **Roadmap** (`docs/DEVELOPMENT_ROADMAP.md` — v1.0): fases, prioridades, dependências e entregáveis.
-3. **TDD** (`docs/TECHNICAL_DESIGN.md` — v1.1): arquitetura técnica geral.
-4. **ADRs aprovados** (`docs/decisions/`): decisões técnicas específicas, **podendo substituir o TDD somente no escopo explicitamente documentado**.
+3. **TDD** (`docs/TECHNICAL_DESIGN.md` — v1.8): arquitetura técnica geral.
+4. **ADRs aprovados** (`docs/decisions/` — ADRs `0001`–`0021`): decisões técnicas específicas, **podendo substituir o TDD somente no escopo explicitamente documentado**.
 5. **Código** (`src/`, `tests/`): implementação subordinada aos documentos vigentes.
 6. **Relatórios** (`docs/`): evidências e registros, sem autoridade para modificar decisões.
 
@@ -21,7 +21,7 @@ Em caso de conflito ou dúvida, consulte e respeite estritamente esta ordem de p
 
 - **NUNCA** modifique regras aprovadas do GDD nem invente especificações de gameplay por suposição.
 - Qualquer proposta de alteração no GDD deve ser registrada formalmente como proposta de mudança (ou ADR em `docs/decisions/`) e aguardar aprovação explícita do responsável pelo projeto antes da implementação.
-- **NUNCA** transforme decisões pendentes em definitivas por conta própria: consulte sempre `docs/GDD.md` (§21), `docs/DEVELOPMENT_ROADMAP.md` (§22, `DEC-001`–`DEC-020`), `docs/TECHNICAL_DESIGN.md` (§23, decisões que exigem protótipo) e `docs/IMPLEMENTATION_STATUS.md` antes de projetar ou implementar qualquer sistema.
+- **NUNCA** transforme pendências operacionais ou técnicas em decisões definitivas por conta própria: consulte sempre `docs/GDD.md` (§21), `docs/DEVELOPMENT_ROADMAP.md` (§22 — `DEC-001`–`DEC-020` aprovadas via `ADRs 0002`–`0021`, com parâmetros operacionais ainda abertos), `docs/TECHNICAL_DESIGN.md` (§23, decisões que exigem protótipo) e `docs/IMPLEMENTATION_STATUS.md` antes de projetar ou implementar qualquer sistema.
 
 ---
 

@@ -1,34 +1,44 @@
 # IMPLEMENTATION_STATUS — Estado Oficial de Implementação
 
 **Projeto:** `rpg-universo` (RPG Multiplayer de Mundo Vivo — Roblox)  
-**Última atualização:** 2026-12-10  
-**Referências oficiais:** [`docs/GDD.md`](./GDD.md) (v2.0) · [`docs/DEVELOPMENT_ROADMAP.md`](./DEVELOPMENT_ROADMAP.md) (v1.0) · [`docs/TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (v1.7) · [`docs/decisions/README.md`](./decisions/README.md)
+**Última atualização:** 2026-12-15 *(Fase 1 em curso — `ARC-001` aprovada, `ARC-002` e `ARC-003` testadas no Studio, `ARC-004` em desenvolvimento; consolidação prévia de `DEC-007`–`DEC-020` via `ADR 0008`–`0021` preservada)*  
+**Repositório GitHub:** https://github.com/doc-akylis/rpg-universo *(público · branch principal `main` · commit inicial publicado `2d3ab2dc00ce1be081b88edff6d19ad18ac690b0`)*  
+**Referências oficiais:** [`docs/GDD.md`](./GDD.md) (v2.0) · [`docs/DEVELOPMENT_ROADMAP.md`](./DEVELOPMENT_ROADMAP.md) (v1.0) · [`docs/TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (v1.8) · [`docs/decisions/README.md`](./decisions/README.md) (ADRs `0001`–`0021`)
 
 ---
 
 ## 1. Fase Atual
 
-- **Fase em curso:** **Fase 0 — Infraestrutura de Desenvolvimento e Harmonização Documental**
-- **Status operacional:** Preparação técnica local validada e documentação base harmonizada; **Fase 1 não iniciada**, aguardando revisão e autorização explícita do usuário.
-- **Código de gameplay implementado:** **Nenhum** (apenas [ProjectInfo.luau](../src/ReplicatedStorage/Config/ProjectInfo.luau) como metadado mínimo de infraestrutura da Fase 0).
+- **Fase em curso:** **Fase 1 — Fundação Arquitetural** *(iniciada com autorização explícita do usuário; `ARC-001` aprovada, `ARC-002` testada no Roblox Studio, `ARC-003` testada no Roblox Studio na inicialização/criação de `ReplicatedStorage/Remotes` sem troca de mensagens por ausência de endpoints de gameplay, e `ARC-004` em desenvolvimento com validação do boot atualizado no Studio pendente; Fase 0 concluída na infraestrutura base, com pendência residual de proteção da branch `main` em `INF-005`)*
+- **Status operacional:** Preparação técnica local, documentação base harmonizada, **todas as 20 decisões de produto (`DEC-001`–`DEC-020`) formalizadas (`ADRs 0001`–`0021`)**, repositório público no GitHub (`doc-akylis/rpg-universo`), commit inicial em `main` (`2d3ab2dc00ce1be081b88edff6d19ad18ac690b0`) e pipelines remotos de CI (`Validate` e `Build`) executados com sucesso; **Fase 1 em andamento (`EM DESENVOLVIMENTO`)** com `ARC-001` **`APROVADO`**, `ARC-002` **`TESTADO`** (validada no Studio e ajustada na imutabilidade profunda da `Config`, aguardando confirmação final da revisão do Codex), `ARC-003` **`TESTADO`** (inicialização e criação de `ReplicatedStorage/Remotes` verificadas no Studio; sem teste de troca de mensagens porque ainda não existem endpoints de gameplay) e `ARC-004 — Sistema de eventos interno` **`EM DESENVOLVIMENTO`** até a revisão final do Codex e validação no Studio do boot atualizado (`ARC-005`–`ARC-007` permanecem `NÃO INICIADO`; Fase 1 não concluída). *(Aprovação documental de produto não significa implementação concluída.)*
+- **Código de gameplay implementado:** **Nenhum** (apenas [ProjectInfo.luau](../src/ReplicatedStorage/Config/ProjectInfo.luau) da Fase 0, o núcleo do servidor da `ARC-002` em [GameCore.luau](../src/ServerScriptService/Core/GameCore.luau) e [ServerBootstrap.server.luau](../src/ServerScriptService/Bootstrap/ServerBootstrap.server.luau), a infraestrutura de rede da `ARC-003` em [NetworkContracts.luau](../src/ReplicatedStorage/Shared/Contracts/NetworkContracts.luau), [NetworkServer.luau](../src/ServerScriptService/Core/NetworkServer.luau), [RobloxNetworkTransport.luau](../src/ServerScriptService/Core/RobloxNetworkTransport.luau), [NetworkClient.luau](../src/StarterPlayer/StarterPlayerScripts/Controllers/NetworkClient.luau) e [RobloxClientNetworkTransport.luau](../src/StarterPlayer/StarterPlayerScripts/Controllers/RobloxClientNetworkTransport.luau), e o barramento de eventos interno da `ARC-004` em [EventBus.luau](../src/ServerScriptService/Core/EventBus.luau)). As validações automatizadas em Lune e no GitHub Actions cobrem **exclusivamente infraestrutura, módulos puros, formatação, lint, segurança e build Rojo**, não substituindo testes reais no runtime do Roblox Studio.
 
 ---
 
 ## 2. Fases Concluídas e Parciais
 
-### Fase 0 — Infraestrutura de Desenvolvimento (`EM REVISÃO / PARCIAL NO GIT-GITHUB`)
+### Fase 0 — Infraestrutura de Desenvolvimento (`CONCLUÍDA NA INFRAESTRUTURA BASE / AGUARDANDO PROTEÇÃO DE BRANCH`)
 
 | ID | Tarefa (Roadmap §4) | Status Oficial | Observação |
 | --- | --- | --- | --- |
 | `INF-001` | Configuração do VS Code / Antigravity IDE | `TESTADO` | Extensões instaladas, `.vscode/settings.json`, `.luaurc` e `luau-lsp 1.70.1` validados. |
 | `INF-002` | Ferramentas Roblox | `TESTADO` | Rokit `1.2.0`, Rojo `7.7.1`, Wally `0.3.2`, StyLua `2.6.0`, Selene `0.33.0`, Lune `0.11.2` instalados e validados. |
 | `INF-003` | Estrutura inicial | `TESTADO` | Infraestrutura provisória de bootstrap criada e validada com `rojo build`; migração para estrutura definitiva do TDD planejada para Fase 1+. |
-| `INF-004` | Git | `EM DESENVOLVIMENTO` | Inicializado na branch `main` com `.gitignore` validado e identidade configurada pelo usuário; **commit inicial e branch `develop` aguardam autorização**. |
-| `INF-005` | GitHub | `NÃO INICIADO` | `gh` CLI ausente; criação de repositório privado, proteção de branch e `push` **aguardam autorização explícita**. |
-| `INF-006` | Pipeline de validação | `TESTADO` *(local)* / `IMPLEMENTADO` *(CI)* | Validações locais `100%` aprovadas; workflows `validate.yml` e `build.yml` válidos em YAML, aguardando execução remota no GitHub Actions após push autorizado. |
-| `INF-007` | Regras para agentes | `TESTADO` | `AGENTS.md`, `GEMINI.md`, `docs/decisions/README.md` e relatórios de compatibilidade/harmonização criados e padronizados. |
+| `INF-004` | Git | `TESTADO` | Inicializado na branch `main`, `.gitignore` validado, remote `origin` apontando para `https://github.com/doc-akylis/rpg-universo.git` e commit inicial publicado (`2d3ab2dc00ce1be081b88edff6d19ad18ac690b0`). Branch `develop` ainda não criada (prevista para etapa posterior). |
+| `INF-005` | GitHub | `EM DESENVOLVIMENTO` | Repositório público `https://github.com/doc-akylis/rpg-universo` criado, branch `main` publicada e sincronizada com `origin/main`. **Proteção da branch `main` ainda desabilitada (`protected: false`, `rulesets: 0`)** — configuração recomendada documentada em [`docs/SECURITY.md`](./SECURITY.md) e [`docs/AUDIT_REMEDIATION_REPORT.md`](./AUDIT_REMEDIATION_REPORT.md), aguardando ativação autorizada. |
+| `INF-006` | Pipeline de validação | `TESTADO` *(infraestrutura local e CI remoto)* | Validações locais e workflows remotos no GitHub Actions executados com sucesso para `2d3ab2dc00ce1be081b88edff6d19ad18ac690b0`: **`Validate`** (run `48614791531`, check `Format, Lint, Structure, Security & Lune Tests` — `success`) e **`Build`** (run `48614791424`, check `Validate & Build Rojo Place (.rbxlx)` — `success`, artefato `.rbxlx` gerado e validado). **Não executa testes no runtime Roblox Studio nem testes de gameplay.** |
+| `INF-007` | Regras para agentes | `TESTADO` | `AGENTS.md`, `GEMINI.md`, `docs/decisions/README.md` (ADRs `0001`–`0007`) e relatórios de auditoria/harmonização criados e padronizados. |
 
-*(Nenhuma fase de gameplay — Fases 1 a 16 — foi iniciada ou concluída.)*
+### Fase 1 — Fundação Arquitetural (`EM DESENVOLVIMENTO`)
+
+| ID | Tarefa (Roadmap §5) | Status Oficial | Observação |
+| --- | --- | --- | --- |
+| `ARC-001` | Estrutura modular | `APROVADO` | Fronteiras, dependências, contratos e prevenção de ciclos documentados em [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), revisados e aprovados. |
+| `ARC-002` | Game Core | `TESTADO` | Núcleo executável ([`Core/GameCore.luau`](../src/ServerScriptService/Core/GameCore.luau), [`Bootstrap/ServerBootstrap.server.luau`](../src/ServerScriptService/Bootstrap/ServerBootstrap.server.luau)), cópia profunda congelada de `Config` e testes unitários em Lune ([`tests/unit/game_core.luau`](../tests/unit/game_core.luau)) validados. **Teste no Roblox Studio executado:** `Bootstrap/ServerBootstrap` e `Core/GameCore` apareceram no Explorer do servidor sem erros do `GameCore` *(a Saída registrou apenas o aviso externo de asset `ContentId ... Asset type does not match requested type`, não atribuível ao `GameCore`)*. Aprovação final sujeita à confirmação da revisão do Codex. |
+| `ARC-003` | Comunicação cliente-servidor | `TESTADO` | Infraestrutura completa da entrega ([`NetworkContracts.luau`](../src/ReplicatedStorage/Shared/Contracts/NetworkContracts.luau), [`NetworkServer.luau`](../src/ServerScriptService/Core/NetworkServer.luau), [`RobloxNetworkTransport.luau`](../src/ServerScriptService/Core/RobloxNetworkTransport.luau), [`NetworkClient.luau`](../src/StarterPlayer/StarterPlayerScripts/Controllers/NetworkClient.luau) e [`RobloxClientNetworkTransport.luau`](../src/StarterPlayer/StarterPlayerScripts/Controllers/RobloxClientNetworkTransport.luau)), integrada ao `GameCore`, com todos os ajustes de revisão aplicados (limites obrigatórios de tamanho, validação recursiva de tabelas, `MaxFieldNameLength` sem eco em erros/logs e adaptador cliente Roblox), documentada em [`docs/NETWORKING.md`](./NETWORKING.md) e validada em Lune ([`tests/unit/networking.luau`](../tests/unit/networking.luau)). **Validação no Roblox Studio confirmada para inicialização e criação da pasta `ReplicatedStorage/Remotes`; não houve teste de troca de mensagens porque ainda não existem endpoints de gameplay.** |
+| `ARC-004` | Sistema de eventos interno | `EM DESENVOLVIMENTO` | Barramento interno síncrono em memória implementado ([`Core/EventBus.luau`](../src/ServerScriptService/Core/EventBus.luau)), integrado ao `GameCore` em [`ServerBootstrap.server.luau`](../src/ServerScriptService/Bootstrap/ServerBootstrap.server.luau), documentado em [`docs/EVENTS.md`](./EVENTS.md) e coberto por testes unitários em Lune ([`tests/unit/event_bus.luau`](../tests/unit/event_bus.luau)). **Validação no Roblox Studio do boot atualizado continua pendente**, assim como a revisão final do Codex. |
+
+*(Tarefas `ARC-005`–`ARC-007` da Fase 1 e todas as fases de gameplay — Fases 2 a 16 — permanecem `NÃO INICIADO`.)*
 
 ---
 
@@ -36,7 +46,7 @@
 
 | Fase | Nome | Status Oficial | Dependências Principais |
 | --- | --- | --- | --- |
-| **1** | Fundação arquitetural (`ARC-001`–`ARC-007`) | `NÃO INICIADO` | Aprovação da Fase 0 e autorização explícita do usuário |
+| **1** | Fundação arquitetural (`ARC-001`–`ARC-007`) | `EM DESENVOLVIMENTO` | Iniciada com autorização explícita do usuário (`ARC-001` aprovada; `ARC-002` testada no Studio; `ARC-003` testada no Studio na inicialização/`Remotes` sem troca de mensagens; `ARC-004` em desenvolvimento pendente Studio/revisão; `ARC-005`–`ARC-007` não iniciadas) |
 | **2** | Dados e persistência (`DAT-001`–`DAT-007`) | `NÃO INICIADO` | Fase 1 + `docs/DATA_MODEL.md` + avaliação de `ProfileStore` |
 | **3** | Motor de personagens (`CHAR-001`–`CHAR-009`) | `NÃO INICIADO` | Fase 2 + `ADR 0007` (`DEC-006`) + `DEC-008`, `DEC-010` |
 | **4** | Motor de personalidade (`PER-001`–`PER-006`) | `NÃO INICIADO` | Fase 3 + `ADR 0007` (`DEC-006`) |
@@ -62,11 +72,13 @@
 | --- | --- | --- |
 | [`docs/GDD.md`](./GDD.md) | `v2.0` — Integrado | Nível 1 — Visão, regras e requisitos do produto |
 | [`docs/DEVELOPMENT_ROADMAP.md`](./DEVELOPMENT_ROADMAP.md) | `v1.0` — Harmonizado | Nível 2 — Fases, prioridades, dependências e entregáveis |
-| [`docs/TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) | `v1.7` — Harmonizado + ADRs 0002–0007 | Nível 3 — Arquitetura técnica geral |
-| [`docs/decisions/README.md`](./decisions/README.md) | Ativo — Índice único (ADRs `0001`–`0007`) | Nível 4 — ADRs aprovados (substituem o TDD apenas no escopo documentado) |
+| [`docs/TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) | `v1.8` — Harmonizado + ADRs 0002–0021 | Nível 3 — Arquitetura técnica geral |
+| [`docs/decisions/README.md`](./decisions/README.md) | Ativo — Índice único (ADRs `0001`–`0021`) | Nível 4 — ADRs aprovados (substituem o TDD apenas no escopo documentado) |
 | [`docs/prototypes/PROTO-001-hybrid-world-simulation.md`](./prototypes/PROTO-001-hybrid-world-simulation.md) | Especificado — Aguardando execução | Especificação do protótipo da simulação híbrida (`DEC-001`) |
 | [`AGENTS.md`](../AGENTS.md) e [`GEMINI.md`](../GEMINI.md) | Harmonizados | Governança permanente e fluxo padronizado (5 macrofases / 15 passos) |
-| [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) | Harmonizado | Estrutura provisória da Fase 0 e plano de migração para Fase 1+ |
+| [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) | Harmonizado (`ARC-001` aprovada) | Estrutura provisória da Fase 0, migração e fronteiras modulares da Fase 1+ |
+| [`docs/NETWORKING.md`](./NETWORKING.md) | Ativo (`ARC-003` testada no Studio na inicialização/`Remotes`) | Contratos compartilhados, fluxo cliente-servidor, adaptadores, rate limit configurável e fronteira `ARC-003` × `ARC-007` |
+| [`docs/EVENTS.md`](./EVENTS.md) | Ativo (`ARC-004` em desenvolvimento) | Contratos de eventos internos (TDD §17), ciclo de vida, observador opcional e limitações de durabilidade |
 | [`docs/DEVELOPMENT_RULES.md`](./DEVELOPMENT_RULES.md) | Ativo | Branches, commits, padrões Luau e portões de qualidade |
 | [`docs/DEPENDENCIES.md`](./DEPENDENCIES.md) | Ativo | Toolchain Rokit e política Wally (sem Knit) |
 | [`docs/TEST_STRATEGY.md`](./TEST_STRATEGY.md) | Ativo | Separação Lune vs. Roblox Studio |
@@ -75,6 +87,7 @@
 | [`docs/ENVIRONMENT_SETUP_REPORT.md`](./ENVIRONMENT_SETUP_REPORT.md) | Concluído | Relatório auditável da Fase 0 |
 | [`docs/DOCUMENTATION_COMPATIBILITY_REPORT.md`](./DOCUMENTATION_COMPATIBILITY_REPORT.md) | Atualizado | Diagnóstico de compatibilidade e contradições |
 | [`docs/DOCUMENTATION_HARMONIZATION_REPORT.md`](./DOCUMENTATION_HARMONIZATION_REPORT.md) | Concluído | Registro final da harmonização documental |
+| [`docs/AUDIT_REMEDIATION_REPORT.md`](./AUDIT_REMEDIATION_REPORT.md) | Concluído (`2026-12-10`) | Remediação pós-auditoria independente (`ACH-001`–`ACH-004`) |
 
 ---
 
@@ -86,8 +99,9 @@
 4. **[ADR 0004 — `DEC-003`](./decisions/0004-dec-003-propriedades-negocios-e-renda-passiva.md):** aprovação formal pelo usuário de **propriedades, negócios e renda passiva com operação autônoma e manutenção periódica** (geração de renda inclusive offline sem obrigação de login diário nem perda integral automática do patrimônio, integrada à economia dinâmica e à `DEC-002`; 13 pendências operacionais, detalhes de trocas/leilões/contratos e hipóteses de protótipo permanecem abertos).
 5. **[ADR 0005 — `DEC-004`](./decisions/0005-dec-004-faccoes-organizacoes-e-autoridade-coletiva.md) (Rev. 1.1):** aprovação formal pelo usuário de **facções globais permanentes (liderança máxima NPC), organizações criadas por jogadores (afiliadas e independentes), autoridade coletiva delimitada, consequências proporcionais de mudança de facção, conflitos (inclusive intra-facção), patrimônio coletivo separado do particular (`DEC-003`) e ciclos de vida de organizações e facções globais (`DEC-001`/`DEC-002`)**; 10 pendências operacionais e hipóteses de protótipo permanecem abertos.
 6. **[ADR 0006 — `DEC-005`](./decisions/0006-dec-005-grupos-e-parties-temporarias.md) (Rev. 1.1):** aprovação formal pelo usuário de **grupos e parties temporárias** (limite padrão de 6 jogadores, expansível em atividades especiais, NPCs companheiros fora da cota, formação exclusivamente manual por convite ou solicitação sem sistema de matchmaking automático, 1 party por jogador, liderança com sucessão e cargos auxiliares, votação de expulsão por maioria simples sem o alvo, tolerância para desconexão involuntária, confirmação individual para dungeons, distribuição/sorteio de recompensas e inventário coletivo opcional com salvaguardas estritas de bens individuais, sem sistema próprio de histórico de atividades da party, funções de combate opcionais e fundação formal não automática de organização); 12 parâmetros operacionais permanecem pendentes.
-7. **[ADR 0007 — `DEC-006`](./decisions/0007-dec-006-sistema-de-progressao-dos-personagens.md):** aprovação formal pelo usuário do **sistema de progressão dos personagens** (progressão híbrida multidimensional com nível geral coexistindo com atributos/árvores, habilidades/domínio, personalidade e potencial individual; ritmo lento sem limite numérico tradicional mas com limites práticos e raciais; liberdade sem classes permanentes, redistribuição controlada, desenvolvimento passivo consolidável, perdas excepcionais justificadas, recompensas multiplayer por contribuição, evolução independente de NPCs companheiros e as 8 diretrizes fundamentais obrigatórias); 11 parâmetros operacionais permanecem pendentes *(decisão documental aprovada — sistema ainda não implementado)*.
-8. **Diretrizes de harmonização documental aprovadas pelo usuário (2026-12-08):**
+7. **[ADR 0007 — `DEC-006`](./decisions/0007-dec-006-sistema-de-progressao-dos-personagens.md):** aprovação formal pelo usuário do **sistema de progressão dos personagens** (progressão híbrida multidimensional e 8 diretrizes fundamentais; refinada por `DEC-013` quanto à evolução independente opcional de companheiros); 11 parâmetros operacionais permanecem pendentes *(sistema não implementado)*.
+8. **[ADRs 0008–0021 — `DEC-007` a `DEC-020`](./decisions/README.md) (`2026-12-11`):** aprovação formal pelo usuário das **14 decisões de produto restantes**, encerrando a definição de produto das 20 DECs (`DEC-007` morte contextual/permanente excepcional; `DEC-008` catálogo 21–50 e 5 raridades com exclusividade por conta; `DEC-009` 1 continente + regiões/dimensões e exploração livre sem bloqueio artificial; `DEC-010` envelhecimento/biologia moderadamente distinta; `DEC-011` governança operacional/política de organizações; `DEC-012` romance/família/relações avançadas em conformidade Roblox; `DEC-013` morte/afastamento/resgate e evolução independente opcional de companheiros; `DEC-014` construção física ampla/coletiva separada da gestão `DEC-003`; `DEC-015` ciclo ambiental, clima sistêmico, estações e eventos globais; `DEC-016` finais personalizados composicionais; `DEC-017` continuidade pós-campanha e compartilhamento limitado sem violar `CONT-002`; `DEC-018` PvP contextual, duelos, criminalidade e guerras persistentes; `DEC-019` 6 canais contextuais, voz Roblox e moderação ampla; `DEC-020` `pt-BR`/`en`/`es` e `i18n` cultural desde a Fase 1). **Nenhum desses sistemas foi implementado.**
+9. **Diretrizes de harmonização documental aprovadas pelo usuário (2026-12-08):**
    - `CONT-001`: hierarquia oficial `GDD → Roadmap → TDD → ADRs aprovados (substituindo o TDD somente no escopo documentado) → Código → Relatórios`, com ciclo de vida formal de ADRs.
    - `CONT-002`: isolamento estrito de slots no `PlayerProfile` (`Account` separado de `Slots[SlotId]`) com regras de leitura, gravação, carregamento, salvamento e concorrência.
    - `CONT-003`: estrutura do TDD §4 adotada como arquitetura definitiva para a Fase 1+, com estrutura atual da Fase 0 classificada como bootstrap provisório e plano de migração explícito.
@@ -100,34 +114,37 @@
 
 ## 6. Decisões Pendentes
 
-### 6.1. Decisões de Produto e Design (`GDD §21` e `Roadmap §22` — 14 Pendentes)
+### 6.1. Decisões de Produto (`GDD §21` e `Roadmap §22` — `20/20 APROVADAS`) e Pendências Operacionais Abertas
 
-- **Prioridade alta (3 pendentes; `DEC-001`–`DEC-006` aprovadas via ADRs `0002`–`0007`):** `DEC-007` (consequências exatas da morte — Fases 8/9), `DEC-008` (catálogo inicial e raridades — Fase 3), `DEC-009` (escala do universo no lançamento — Fases 6/12).
-- **Prioridade intermediária (11 pendentes):** `DEC-010` (biologia/envelhecimento das raças — Fase 3), `DEC-011` (parâmetros operacionais e políticos de organizações de jogadores — Fase 10), `DEC-012` (romance/família/relações avançadas — Fases 5/10), `DEC-013` (morte permanente/afastamento de companheiros — Fases 5/10), `DEC-014` (construção e propriedades de jogadores — Fases 10/11), `DEC-015` (frequência/duração de eventos globais e ciclo ambiental — Fases 6/16), `DEC-016` (quantidade de finais — Fase 7), `DEC-017` (pós-campanha — Fases 7/16), `DEC-018` (regras de PvP/guerras — Fases 8/10), `DEC-019` (comunicação/ferramentas sociais — Fase 10), `DEC-020` (idiomas/localização — Fases 14/15).
+- **Decisões de produto `DEC-001` a `DEC-020`:** **todas as 20 aprovadas** (`ADR 0002`–`ADR 0021`), sujeitas à validação fina pelo usuário de **3 pontos de ambiguidade/refinamento** registrados em `DEC-010` (`1-c` × `3-a`), `DEC-011` (alcance de "totalmente desvinculadas" para organizações independentes) e `DEC-013` (escopo por slot vs. por companheiro da preferência de evolução independente), além da questão de design sobre eventuais variantes/personagens alternativos (`DEC-008`) e lista fechada de recursos compartilháveis entre jornadas (`DEC-017`).
 - **Pendências operacionais abertas derivadas de `DEC-003` (`ADR 0004` §5.4):** quantidade máxima de propriedades, limites por slot vs. conta, preços, fórmulas de lucro, frequência/penalidades de manutenção, venda/transferência, negócios compartilhados, contratação de NPCs, categorias definitivas, regras de falência, proteção/compensação após `DEC-002`, monetização associada e detalhamento de trocas diretas/leilões/contratos de transporte.
-- **Pendências operacionais abertas derivadas de `DEC-004` (`ADR 0005` §5.4):** mudança de afiliação de organizações, custos/requisitos/limites de criação, estrutura definitiva de cargos, critérios de promoção/destituição, regras detalhadas de guerra/conquista territorial, proteção/ocupação/recuperação de propriedades, consequências específicas de deserção/traição, regras de dissolução/fusão/sucessão, relação entre organizações independentes e facções globais, e limites de autoridade de jogadores em cargos estratégicos.
+- **Pendências operacionais abertas derivadas de `DEC-004` (`ADR 0005` §5.4) e `DEC-011` (`ADR 0012` §11):** custos/requisitos/limites de criação, estrutura definitiva de cargos e funções obrigatórias, quóruns de oficiais para fusão/dissolução, fórmulas de sucessão, mudança de afiliação, guerra/conquista territorial, deserção/traição, alcance de desvinculação de independentes e limites de cargos estratégicos.
 - **Pendências operacionais abertas derivadas de `DEC-005` (`ADR 0006` §8):** fórmulas de distribuição de recompensas, elegibilidade para sorteios, definição de maioria simples (quórum/desempate/prazo), duração da tolerância de reconexão, distância de alertas de separação, critérios de sucessão de liderança, regras detalhadas de remoção em atividades, permissões específicas de inventário coletivo, regras de fundação de organizações, fórmulas de sinergia/bônus de combate, limites específicos por atividade especial e duração/gravidade de abandono.
 - **Pendências operacionais abertas derivadas de `DEC-006` (`ADR 0007` §10):** fórmulas de experiência e evolução, quantidade/definição definitiva dos atributos, escalas/valores/limites numéricos, pontos distribuíveis por nível, estrutura definitiva das árvores de especialização, nomes/quantidade dos estágios de domínio, custos/recursos de redistribuição, probabilidades de acontecimentos extraordinários, fórmulas de recompensa multiplayer, frequência/intensidade das perdas de progressão e fórmulas de evolução dos NPCs companheiros.
+- **Pendências operacionais abertas derivadas de `DEC-007` a `DEC-020` (`ADR 0008`–`0021` §11):** probabilidades/percentuais/fórmulas de morte e recuperação (`DEC-007`); taxas e pesos de raridade/catálogo (`DEC-008`); quantidades exatas de regiões/dimensões e calendário (`DEC-009`); taxas etárias/expectativas numéricas por raça (`DEC-010`); regras detalhadas de casamento/descendentes/afinidade (`DEC-012`); probabilidades de morte/resgate e frequência de evolução de companheiros (`DEC-013`); catálogo de materiais/limites/custos construtivos (`DEC-014`); durações de dia/estações e frequências de eventos (`DEC-015`); matriz editorial de finais (`DEC-016`); lista/limites de recursos compartilháveis pós-campanha (`DEC-017`); zonas seguras, fórmulas de criminalidade e regras detalhadas de guerra (`DEC-018`); rate limits e políticas de retenção de moderação (`DEC-019`); glossário inicial e calendário de novos idiomas (`DEC-020`).
 
 ### 6.2. Decisões Técnicas Dependentes de Protótipo / Avaliação (`TDD §23` + `Roadmap §6`)
 
-- Framework comportamental de NPCs (ex.: Utility AI); parâmetros técnicos e validação em escala da simulação híbrida em 3 níveis e simulação econômica offline (`DEC-001` aprovada via ADR 0002, implementação sujeita a [`PROTO-001`](./prototypes/PROTO-001-hybrid-world-simulation.md)); estratégia técnica de variantes geográficas, redirecionamento de NPCs/missões/rotas e eventos globais transformadores para localidades permanentemente colapsáveis (`DEC-002` aprovada via ADR 0003); modelo de apuração *lazy* limitada de renda passiva/problemas operacionais offline, representação espacial multiplayer de propriedades e equilíbrio anti-inflacionário (`DEC-003` aprovada via ADR 0004); consistência distribuída de patrimônio coletivo, controle territorial, sedes defensivas e resolução multi-servidor de guerras/cisões (`DEC-004` aprovada via ADR 0005); consistência concorrente de inventário coletivo, sorteio de saque, tolerância de reconexão e limites por atividade especial de parties (`DEC-005` aprovada via ADR 0006 com limite padrão de 6 jogadores); parâmetros numéricos, curvas de experiência, escalas de limites práticos/raciais, árvores definitivas de atributos, estágios de domínio, custos de redistribuição e cadência de evolução independente de companheiros (`DEC-006` aprovada via ADR 0007; 11 parâmetros operacionais pendentes); modelo definitivo de memória de NPCs; dimensões com geometria não euclidiana simulada; estratégia de instanciamento de dungeons; distribuição e deduplicação de eventos globais; armazenamento/particionamento do histórico narrativo; limites de NPCs ativos/benchmarks; estratégia de replicação de estados complexos; avaliação de `ProfileStore` para perfis individuais (Fase 2).
+- Todas as hipóteses técnicas e protótipos listados em [`docs/TECHNICAL_DESIGN.md` §23](./TECHNICAL_DESIGN.md) permanecem pendentes de validação antes da implementação definitiva (incluindo `PROTO-001`, Utility AI, serialização/streaming de construções `DEC-014`, dimensões não euclidianas `DEC-009`, consistência multi-servidor de organizações/guerras/eventos/chat, compactação do histórico narrativo `DEC-016` e avaliação de `ProfileStore` na Fase 2).
 
 ---
 
 ## 7. Bloqueios Atuais
 
-1. **Autorização explícita do usuário** para encerrar formalmente a Fase 0 e autorizar o início da **Fase 1** (ou da Entrega 3 — `docs/DATA_MODEL.md`).
-2. **Versionamento inicial (Git/GitHub):** realização do primeiro commit em `main`, criação da branch `develop` e eventual configuração autorizada do repositório privado no GitHub para executar os workflows de CI (`validate.yml` e `build.yml`) em ambiente remoto.
-3. **Validação interativa opcional no Roblox Studio:** teste ao vivo da conexão `rojo serve default.project.json` com uma sessão vazia do Roblox Studio (sem publicar).
-4. **Decisões `DEC-007`–`DEC-020` e protótipos TDD §23 (`PROTO-001` etc.):** não bloqueiam a Fase 1, mas bloqueiam a implementação definitiva das fases específicas listadas na Seção 3.
+1. **Revisão final pelo Codex da `ARC-004` (e aprovação formal das entregas revisadas), validação no Roblox Studio do boot atualizado da `ARC-004` e autorização explícita do usuário** para avançar para `ARC-005`–`ARC-007` ou iniciar a Entrega 3 (`docs/DATA_MODEL.md`).
+2. **Proteção da branch `main` no GitHub (`ACH-004`):** atualmente `protected: false` (`rulesets: 0`); ativação da proteção de branch/ruleset e eventual criação futura da branch `develop` aguardam autorização do responsável.
+3. **Validação interativa no Roblox Studio:**
+   - `ARC-002`: boot testado no Studio (`Bootstrap/ServerBootstrap` e `Core/GameCore` presentes no Explorer do servidor, sem erros do `GameCore`; apenas aviso externo de asset `ContentId ... Asset type does not match requested type`).
+   - `ARC-003`: inicialização e criação da pasta `ReplicatedStorage/Remotes` verificadas no Studio; **não houve teste de troca de mensagens** porque ainda não existem endpoints de gameplay.
+   - `ARC-004`: **validação no Studio do boot atualizado** (com `EventBus` integrado em `ServerBootstrap`) **continua pendente**.
+4. **Pendências operacionais, ambiguidades pontuais (`DEC-010`, `DEC-011`, `DEC-013`) e protótipos TDD §23 (`PROTO-001` etc.):** não bloqueiam o encerramento documental da Fase 0, mas exigem validação antes da implementação definitiva das respectivas fases.
 
 ---
 
 ## 8. Próximo Passo Autorizado
 
-- **Aguardando autorização explícita do usuário.**
+- **Fase 1 em andamento com autorização explícita do usuário (`ARC-001` aprovada; `ARC-002` testada no Studio; `ARC-003` testada no Studio na inicialização/`Remotes` sem troca de mensagens; `ARC-004` em desenvolvimento aguardando revisão final do Codex e validação no Studio do boot atualizado — não avançar para `ARC-005`–`ARC-007` sem autorização).**
 - **Próximos passos recomendados (na ordem do Roadmap §28):**
-  1. Revisar [`docs/DOCUMENTATION_HARMONIZATION_REPORT.md`](./DOCUMENTATION_HARMONIZATION_REPORT.md) e aprovar a harmonização documental.
-  2. Autorizar o commit inicial da Fase 0 em `main`, criação da branch `develop` e (se desejado) conexão ao repositório privado no GitHub.
-  3. Autorizar a **Entrega 3 (`docs/DATA_MODEL.md`)** e/ou o início da **Fase 1 — Fundação Arquitetural (`ARC-001`–`ARC-007`)**, incluindo a migração física controlada da estrutura de bootstrap para a estrutura do TDD §4.
+  1. Revisar [`docs/AUDIT_REMEDIATION_REPORT.md`](./AUDIT_REMEDIATION_REPORT.md), autorizar commit/push das correções locais de remediação e ativar a proteção da branch `main` no GitHub (`ACH-004`).
+  2. Definir quando criar a branch `develop` e o fluxo de Pull Requests para a Fase 1.
+  3. Concluir a revisão final da `ARC-004`, validar no Roblox Studio o boot atualizado com `EventBus` integrado e autorizar a continuidade da **Fase 1 — Fundação Arquitetural (`ARC-005`–`ARC-007`)** e/ou a **Entrega 3 (`docs/DATA_MODEL.md`)**, incluindo a migração física controlada da estrutura de bootstrap para a estrutura do TDD §4.

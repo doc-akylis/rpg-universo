@@ -66,6 +66,33 @@ Quando autorizada no futuro, seguir obrigatoriamente:
 
 ## 5. Verificação Automatizada na Fase 0
 
-O script [`tools/validation/validate_repo.luau`](../tools/validation/validate_repo.luau), executado localmente e no workflow `.github/workflows/validate.yml`, bloqueia o build caso encontre:
-- Arquivos proibidos (`.env`, `.env.local`, `.robloxrc`, `credentials.json`, `.pem`, `.key`, `.cookie`, etc.).
-- Padrões conhecidos de segredos (cabeçalho de cookie Roblox, GitHub PATs, AWS Access Key IDs, blocos `BEGIN PRIVATE KEY`).
+O script [`tools/validation/validate_repo.luau`](../tools/validation/validate_repo.luau), executado localmente e no workflow `.github/workflows/validate.yml`, bloqueia o pipeline caso encontre:
+- Qualquer arquivo `.env` ou variante `.env.*` não autorizada (preservando exclusivamente `.env.example`, que ainda assim é inspecionado contra padrões de credenciais reais).
+- Outros arquivos e extensões proibidos (`.robloxrc`, `credentials.json`, `.pem`, `.key`, `.p12`, `.pfx`, `.jks`, `.cookie`, `.cookies`, `.secret`, `.secrets`).
+- Padrões conhecidos de segredos (cabeçalho de cookie Roblox, GitHub PATs clássicos e fine-grained, AWS Access Key IDs, blocos `BEGIN PRIVATE KEY`).
+- **Exclusões por caminho relativo exato:** somente `.git`, `build`, `dist`, `Packages`, `src/ReplicatedStorage/Packages`, `ServerPackages` e `DevPackages` na raiz correspondente são ignorados na varredura; diretórios homônimos em outros locais (ex.: `docs/Packages`, `src/ServerScriptService/Core/build`) continuam sendo inspecionados.
+
+A cobertura automatizada dessas regras é validada em fixtures temporárias isoladas (sem credenciais reais) via [`tests/unit/security_validation.luau`](../tests/unit/security_validation.luau).
+
+---
+
+## 6. Proteção Recomendada para a Branch `main` no GitHub (`ACH-004`)
+
+Em inspeção à API do GitHub (`2026-12-10`), a branch `main` de `https://github.com/doc-akylis/rpg-universo` encontra-se com **`protected: false`** e **`rulesets: 0`**. Nenhuma alteração remota deve ser executada sem autorização explícita do responsável.
+
+### Configuração recomendada (Branch Protection Rule ou Repository Ruleset para `main`)
+
+- **Exigir Pull Request antes do merge:** habilitado (com revisão humana obrigatória; mínimo de 1 aprovação quando houver revisores ou exigência de PR mesmo em fluxo solo).
+- **Exigir status checks obrigatórios antes do merge (strict / branch atualizada):**
+  1. `Format, Lint, Structure, Security & Lune Tests` *(workflow `Validate` — `.github/workflows/validate.yml`)*
+  2. `Validate & Build Rojo Place (.rbxlx)` *(workflow `Build` — `.github/workflows/build.yml`)*
+- **Bloquear force push (`allow_force_pushes: false`):** habilitado.
+- **Bloquear exclusão da branch (`allow_deletions: false`):** habilitado.
+- **Aplicar regras também a administradores (`enforce_admins: true`):** recomendado para evitar desvios acidentais.
+
+### Passos manuais para ativação no GitHub
+
+1. Acessar **https://github.com/doc-akylis/rpg-universo/settings/rules** (ou **Settings → Branches → Add classic branch protection rule**).
+2. Selecionar alvo `main` (ou `Default branch`).
+3. Ativar: **Restrict deletions**, **Block force pushes**, **Require a pull request before merging** e **Require status checks to pass** selecionando os dois checks exatos listados acima.
+4. Salvar e confirmar via consulta `GET https://api.github.com/repos/doc-akylis/rpg-universo/branches/main` que `protected` passou para `true` (ou que o ruleset está ativo em `/rulesets`).

@@ -66,4 +66,6 @@ jobs:
       # Testes que dependem do runtime do motor Roblox exigem execucao dedicada no Roblox Studio.
       - name: Run standalone Luau tests (Lune)
         shell: bash
-        run: lune run tests/unit/environment_smoke.luau
+        run: |
+          lune run tests/unit/environment_smoke.luau
+          lune run tests/unit/security_validation.luau
