@@ -2,7 +2,7 @@
 
 Este documento descreve a infraestrutura mínima de comunicação cliente-servidor implementada na **ARC-003**, alinhada ao [`docs/TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (§3.2, §4, §14.3 e §19.2), ao [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) (§4–§8) e ao [`docs/DEVELOPMENT_ROADMAP.md`](./DEVELOPMENT_ROADMAP.md) (§5).
 
-> **Status da ARC-003:** `EM DESENVOLVIMENTO` — lógica pura, validação de contratos, transporte servidor/cliente com implementações falsas e build Rojo validados localmente; **ainda pendente validação no runtime do Roblox Studio** e revisão final antes de aprovação.
+> **Status da ARC-003:** `APROVADO` — lógica pura, validação de contratos, transporte servidor/cliente com implementações falsas, build Rojo e inicialização/`ReplicatedStorage/Remotes` no Roblox Studio validados (troca de mensagens de gameplay ocorrerá na Fase 2+). Integrada ao `Logger` (`ARC-006`) e ao `SecurityGuard` (`ARC-007`).
 
 ---
 
@@ -88,7 +88,7 @@ type NetworkResponse = {
 }
 ```
 
-Códigos padronizados (`NetworkErrorCode`): `INVALID_ENDPOINT`, `DUPLICATE_ENDPOINT`, `UNKNOWN_ENDPOINT`, `INVALID_STATE`, `INVALID_DIRECTION`, `INVALID_RATE_LIMIT`, `INVALID_SCHEMA`, `INVALID_SENDER`, `INVALID_PAYLOAD`, `RATE_LIMITED`, `HANDLER_FAILED`, `INVALID_RESPONSE`.
+Códigos padronizados (`NetworkErrorCode`): `INVALID_ENDPOINT`, `DUPLICATE_ENDPOINT`, `UNKNOWN_ENDPOINT`, `INVALID_STATE`, `INVALID_DIRECTION`, `INVALID_RATE_LIMIT`, `INVALID_SCHEMA`, `INVALID_SENDER`, `INVALID_PAYLOAD`, `RATE_LIMITED`, `UNAUTHORIZED`, `FORBIDDEN`, `OPERATION_IN_PROGRESS`, `INVALID_GAME_STATE`, `HANDLER_FAILED`, `INVALID_RESPONSE`.
 
 ---
 
@@ -135,11 +135,10 @@ Cliente (RobloxClientNetworkTransport.OnClientEvent -> NetworkClient:OnMessage)
 
 | Escopo | Tarefa responsável | O que cobre |
 | --- | --- | --- |
-| **Infraestrutura e mecanismo genérico de rede** | **`ARC-003`** *(em desenvolvimento)* | Contratos compartilhados com limites obrigatórios, registro explícito de `RemoteEvent`, validação recursiva de envelope e payload (tipos, profundidade, quantidade de entradas, tamanho de strings e `RequestId`, rejeição de `NaN`/infinito/ciclos/campos desconhecidos/tipos não suportados), respostas e erros padronizados sem vazamento de detalhes internos, **mecanismo genérico de limitação de frequência configurável por endpoint** e adaptadores servidor/cliente. |
-| **Políticas de segurança e autorização** | **`ARC-007`** *(pendente)* | Políticas operacionais de segurança, verificação de permissões/papéis/titularidade, proteção de operações sensíveis, auditoria de abuso/penalidades, validações de estado e contexto específicas de gameplay e definição das políticas de limites por categoria de operação. |
+| **Infraestrutura e mecanismo genérico de rede** | **`ARC-003`** *(testada na inicialização/`Remotes` no Studio)* | Contratos compartilhados com limites obrigatórios, registro explícito de `RemoteEvent`, validação recursiva de envelope e payload (tipos, profundidade, quantidade de entradas, tamanho de strings e `RequestId`, rejeição de `NaN`/infinito/ciclos/campos desconhecidos/tipos não suportados), respostas e erros padronizados sem vazamento de detalhes internos, **mecanismo genérico de limitação de frequência configurável por endpoint** e adaptadores servidor/cliente. |
+| **Políticas de segurança e autorização** | **`ARC-007`** *(testada em Lune e no boot integrado do Studio)* | `SecurityGuard` integrado ao `NetworkServer`: `default-deny`, verificação de permissões/papéis/titularidade server-side, bloqueio de campos autoritativos, validação de estado (`ValidateState`), lock anti-reentrância (`PreventReentrancy`), rate limit global configurável por remetente, auditoria estruturada via `Logger` (`ARC-006`) e checagem estática de separação cliente/servidor em `validate_repo.luau`. |
 
-### Limites atuais e pendências da `ARC-003`
+### Limites atuais e pendências
 
-1. **Validação no runtime do Roblox Studio ainda pendente:** a lógica pura (`NetworkContracts`, `NetworkServer`, `NetworkClient`, `RobloxClientNetworkTransport` com container falso e integração com `GameCore`) está validada em Lune (`tests/unit/networking.luau`); porém a execução real em sessão no Roblox Studio (`ServerBootstrap`, `RobloxNetworkTransport`, criação de `ReplicatedStorage/Remotes`, `FireServer` e `OnClientEvent` reais) **ainda não foi executada**, mantendo a `ARC-003` como `EM DESENVOLVIMENTO` (não aprovada).
-2. **Sem autorização de domínio:** `NetworkServer` valida remetente, frequência e formato estrutural, mas não verifica permissões de conta/slot/cargo nem regras de estado de jogo (responsabilidade da `ARC-007` e de cada serviço autoritativo).
-3. **Sem logging estruturado definitivo, eventos internos ou configuração de ambientes:** pertencem respectivamente à `ARC-006`, `ARC-004` e `ARC-005`.
+1. **Troca de mensagens de gameplay:** o boot integrado no Roblox Studio (incluindo `ReplicatedStorage/Remotes`, `ServerConfig`, `Logger` e `SecurityGuard`) foi validado pelo usuário; testes reais de troca de mensagens (`FireServer`/`OnClientEvent`) serão executados quando os primeiros endpoints reais forem adicionados na Fase 2+.
+2. **Regras específicas de gameplay:** políticas por domínio (combate, economia, persistência, permissões de organização/party) serão registradas nos endpoints reais a partir da Fase 2+, sobre a fundação já integrada.

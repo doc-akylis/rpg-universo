@@ -78,6 +78,10 @@ export type NetworkErrorCode =
 	| "INVALID_SENDER"
 	| "INVALID_PAYLOAD"
 	| "RATE_LIMITED"
+	| "UNAUTHORIZED"
+	| "FORBIDDEN"
+	| "OPERATION_IN_PROGRESS"
+	| "INVALID_GAME_STATE"
 	| "HANDLER_FAILED"
 	| "INVALID_RESPONSE"
 
@@ -170,11 +174,62 @@ export type NetworkServerState = "Idle" | "Initialized" | "Running" | "Stopped"
 
 export type ErrorReporter = (networkError: NetworkError) -> ()
 
+export type IncomingTraceEvent = {
+	Endpoint: string,
+	SenderKey: string?,
+	RequestId: string?,
+	Ok: boolean,
+	ErrorCode: NetworkErrorCode?,
+	DurationMs: number,
+}
+
+export type OperationObserver = (traceEvent: IncomingTraceEvent) -> ()
+
+export type SecurityDecisionLike = {
+	Allowed: boolean,
+	Code: NetworkErrorCode?,
+	PublicMessage: string?,
+	InternalReason: string?,
+	ReleaseLock: (() -> ())?,
+}
+
+export type SecurityGuardApi = {
+	RegisterEndpointPolicy: (
+		self: SecurityGuardApi,
+		endpointName: string,
+		policy: any
+	) -> (boolean, string?),
+	CheckPreRequest: (
+		self: SecurityGuardApi,
+		endpointName: string,
+		sender: unknown,
+		requestId: string?
+	) -> SecurityDecisionLike,
+	EvaluateEndpointRequest: (
+		self: SecurityGuardApi,
+		endpointName: string,
+		sender: unknown,
+		payload: { [string]: unknown }?,
+		requestId: string?
+	) -> SecurityDecisionLike,
+	RecordViolation: (
+		self: SecurityGuardApi,
+		senderKey: string,
+		operation: string,
+		code: string,
+		detail: string?
+	) -> (),
+	ClearSenderState: (self: SecurityGuardApi, sender: unknown) -> (),
+	ClearAllTransientState: (self: SecurityGuardApi) -> (),
+}
+
 export type NetworkServerOptions = {
 	Transport: ServerTransport?,
 	Clock: (() -> number)?,
 	GetSenderKey: ((sender: unknown) -> string?)?,
 	ErrorReporter: ErrorReporter?,
+	OperationObserver: OperationObserver?,
+	SecurityGuard: SecurityGuardApi?,
 }
 
 export type LifecycleServiceDefinition = {
@@ -197,6 +252,8 @@ type NetworkServerFields = {
 	_clock: () -> number,
 	_getSenderKey: (sender: unknown) -> string?,
 	_errorReporter: ErrorReporter,
+	_operationObserver: OperationObserver?,
+	_securityGuard: SecurityGuardApi?,
 	_state: NetworkServerState,
 	_endpoints: { [string]: RegisteredEndpoint },
 	_endpointOrder: { string },
@@ -311,6 +368,41 @@ local function checkAndConsumeRateLimit(
 	return true
 end
 
+local function safeReportError(self: InternalNetworkServer, networkError: NetworkError)
+	local ok, err = pcall(self._errorReporter, networkError)
+	if not ok then
+		pcall(
+			warn,
+			`[NetworkServer][ErrorReporter] Falha ao reportar erro ({networkError.Code}): {tostring(
+				err
+			)}`
+		)
+	end
+end
+
+local function notifyOperationObserver(
+	self: InternalNetworkServer,
+	endpointName: string,
+	senderKey: string?,
+	response: NetworkResponse,
+	startedAt: number
+)
+	if self._operationObserver == nil then
+		return
+	end
+	local endedAt = self._clock()
+	local durationMs = math.floor(math.max(0, endedAt - startedAt) * 1000 * 1000 + 0.5) / 1000
+	local traceEvent: IncomingTraceEvent = table.freeze({
+		Endpoint = endpointName,
+		SenderKey = senderKey,
+		RequestId = response.RequestId,
+		Ok = response.Ok,
+		ErrorCode = if response.Error ~= nil then response.Error.Code else nil,
+		DurationMs = durationMs,
+	})
+	pcall(self._operationObserver, traceEvent)
+end
+
 local function failWithReport(
 	self: InternalNetworkServer,
 	code: NetworkErrorCode,
@@ -321,7 +413,7 @@ local function failWithReport(
 ): NetworkResponse
 	local response = self._contracts.Fail(code, message, endpoint, detail, requestId)
 	if response.Error ~= nil then
-		self._errorReporter(response.Error)
+		safeReportError(self, response.Error)
 	end
 	return response
 end
@@ -329,7 +421,8 @@ end
 function ServerMethods.RegisterEndpoint(
 	self: InternalNetworkServer,
 	contract: EndpointContract,
-	handler: EndpointHandler?
+	handler: EndpointHandler?,
+	securityPolicy: unknown?
 ): NetworkResponse
 	if self._state ~= "Idle" then
 		local endpointName = if type(contract) == "table"
@@ -349,7 +442,7 @@ function ServerMethods.RegisterEndpoint(
 	local valid, contractErr = self._contracts.ValidateEndpointContract(contract)
 	if not valid or contractErr ~= nil then
 		local err = contractErr :: NetworkError
-		self._errorReporter(err)
+		safeReportError(self, err)
 		return table.freeze({
 			Ok = false,
 			RequestId = nil,
@@ -392,6 +485,31 @@ function ServerMethods.RegisterEndpoint(
 			nil,
 			nil
 		)
+	end
+
+	if securityPolicy ~= nil then
+		if self._securityGuard == nil then
+			return failWithReport(
+				self,
+				"INVALID_ENDPOINT",
+				`Politica de seguranca informada para '{contract.Name}', mas nenhum SecurityGuard foi configurado no NetworkServer.`,
+				contract.Name,
+				nil,
+				nil
+			)
+		end
+		local policyOk, policyReason =
+			self._securityGuard:RegisterEndpointPolicy(contract.Name, securityPolicy)
+		if not policyOk then
+			return failWithReport(
+				self,
+				"INVALID_ENDPOINT",
+				`Politica de seguranca invalida para endpoint '{contract.Name}'.`,
+				contract.Name,
+				policyReason,
+				nil
+			)
+		end
 	end
 
 	self._endpoints[contract.Name] = {
@@ -484,7 +602,8 @@ function ServerMethods.Start(self: InternalNetworkServer): NetworkResponse
 								response
 							)
 							if not sendOk then
-								self._errorReporter(
+								safeReportError(
+									self,
 									self._contracts.CreateError(
 										"HANDLER_FAILED",
 										`Falha ao enviar resposta do endpoint '{endpointName}'.`,
@@ -551,7 +670,8 @@ function ServerMethods.Stop(self: InternalNetworkServer): NetworkResponse
 	for _, connection in self._connections do
 		local ok, err = pcall(connection.Disconnect, connection)
 		if not ok then
-			self._errorReporter(
+			safeReportError(
+				self,
 				self._contracts.CreateError(
 					"INVALID_STATE",
 					"Falha ao desconectar listener de rede durante Stop.",
@@ -563,6 +683,9 @@ function ServerMethods.Stop(self: InternalNetworkServer): NetworkResponse
 	end
 	table.clear(self._connections)
 	table.clear(self._rateBuckets)
+	if self._securityGuard ~= nil then
+		pcall(self._securityGuard.ClearAllTransientState, self._securityGuard)
+	end
 
 	self._state = "Stopped"
 	return self._contracts.Ok(nil, nil)
@@ -574,52 +697,69 @@ function ServerMethods.HandleIncoming(
 	sender: unknown,
 	rawEnvelope: unknown
 ): NetworkResponse
+	local startedAt = self._clock()
+	local resolvedSenderKey: string? = nil
+
+	local function finish(response: NetworkResponse): NetworkResponse
+		notifyOperationObserver(self, endpointName, resolvedSenderKey, response, startedAt)
+		return response
+	end
+
 	if self._state ~= "Running" then
-		return failWithReport(
-			self,
-			"INVALID_STATE",
-			`NetworkServer nao esta em execucao (estado atual: '{self._state}').`,
-			endpointName,
-			nil,
-			nil
+		return finish(
+			failWithReport(
+				self,
+				"INVALID_STATE",
+				`NetworkServer nao esta em execucao (estado atual: '{self._state}').`,
+				endpointName,
+				nil,
+				nil
+			)
 		)
 	end
 
 	local entry = self._endpoints[endpointName]
 	if entry == nil then
-		return failWithReport(
-			self,
-			"UNKNOWN_ENDPOINT",
-			`Endpoint '{endpointName}' nao esta registrado.`,
-			endpointName,
-			nil,
-			nil
+		return finish(
+			failWithReport(
+				self,
+				"UNKNOWN_ENDPOINT",
+				`Endpoint '{endpointName}' nao esta registrado.`,
+				endpointName,
+				nil,
+				nil
+			)
 		)
 	end
 
 	local direction = entry.Contract.Direction
 	if direction ~= "ClientToServer" and direction ~= "Bidirectional" then
-		return failWithReport(
-			self,
-			"INVALID_DIRECTION",
-			`Endpoint '{endpointName}' nao aceita mensagens vindas do cliente.`,
-			endpointName,
-			nil,
-			nil
+		return finish(
+			failWithReport(
+				self,
+				"INVALID_DIRECTION",
+				`Endpoint '{endpointName}' nao aceita mensagens vindas do cliente.`,
+				endpointName,
+				nil,
+				nil
+			)
 		)
 	end
 
 	local senderKey = self._getSenderKey(sender)
 	if senderKey == nil then
-		return failWithReport(
-			self,
-			"INVALID_SENDER",
-			"Remetente invalido para solicitacao remota.",
-			endpointName,
-			nil,
-			nil
+		return finish(
+			failWithReport(
+				self,
+				"INVALID_SENDER",
+				"Remetente invalido para solicitacao remota.",
+				endpointName,
+				nil,
+				nil
+			)
 		)
 	end
+	resolvedSenderKey = senderKey
 
 	local schema = entry.Contract.RequestSchema :: PayloadSchema
 	local maxRequestIdLength = schema.MaxRequestIdLength
@@ -634,14 +774,52 @@ function ServerMethods.HandleIncoming(
 	end
 
 	local rateLimit = entry.Contract.RateLimit :: RateLimitConfig
+	if self._securityGuard ~= nil then
+		local preDecision =
+			self._securityGuard:CheckPreRequest(endpointName, sender, requestIdForError)
+		if not preDecision.Allowed then
+			local errCode: NetworkErrorCode = preDecision.Code or "FORBIDDEN"
+			safeReportError(
+				self,
+				self._contracts.CreateError(
+					errCode,
+					preDecision.PublicMessage or "Solicitacao rejeitada pela politica de seguranca.",
+					endpointName,
+					preDecision.InternalReason
+				)
+			)
+			return finish(
+				self._contracts.Fail(
+					errCode,
+					preDecision.PublicMessage or "Solicitacao rejeitada pela politica de seguranca.",
+					endpointName,
+					nil,
+					requestIdForError
+				)
+			)
+		end
+	end
+
 	if not checkAndConsumeRateLimit(self, endpointName, senderKey, rateLimit) then
-		return failWithReport(
-			self,
-			"RATE_LIMITED",
-			`Limite de frequencia excedido para endpoint '{endpointName}'.`,
-			endpointName,
-			`remetente={senderKey}, max={rateLimit.MaxRequests}, janela={rateLimit.WindowSeconds}s`,
-			requestIdForError
+		if self._securityGuard ~= nil then
+			pcall(
+				self._securityGuard.RecordViolation,
+				self._securityGuard,
+				senderKey,
+				endpointName,
+				"RATE_LIMITED",
+				`max={rateLimit.MaxRequests}, janela={rateLimit.WindowSeconds}s`
+			)
+		end
+		return finish(
+			failWithReport(
+				self,
+				"RATE_LIMITED",
+				`Limite de frequencia excedido para endpoint '{endpointName}'.`,
+				endpointName,
+				`remetente={senderKey}, max={rateLimit.MaxRequests}, janela={rateLimit.WindowSeconds}s`,
+				requestIdForError
+			)
 		)
 	end
 
@@ -649,33 +827,90 @@ function ServerMethods.HandleIncoming(
 		self._contracts.ValidateRequestEnvelope(rawEnvelope, maxRequestIdLength, endpointName)
 	if not envOk or envelope == nil then
 		local err = envErr :: NetworkError
-		self._errorReporter(err)
-		return table.freeze({
+		if self._securityGuard ~= nil then
+			pcall(
+				self._securityGuard.RecordViolation,
+				self._securityGuard,
+				senderKey,
+				endpointName,
+				err.Code,
+				err.Message
+			)
+		end
+		safeReportError(self, err)
+		return finish(table.freeze({
 			Ok = false,
 			RequestId = requestIdForError,
 			Data = nil,
 			Error = err,
-		})
+		}))
 	end
 
 	local payloadOk, payloadErr =
 		self._contracts.ValidatePayload(envelope.Payload, schema, endpointName)
 	if not payloadOk then
 		local err = payloadErr :: NetworkError
-		self._errorReporter(err)
-		return table.freeze({
+		if self._securityGuard ~= nil then
+			pcall(
+				self._securityGuard.RecordViolation,
+				self._securityGuard,
+				senderKey,
+				endpointName,
+				err.Code,
+				err.Message
+			)
+		end
+		safeReportError(self, err)
+		return finish(table.freeze({
 			Ok = false,
 			RequestId = envelope.RequestId,
 			Data = nil,
 			Error = err,
-		})
+		}))
+	end
+
+	local releaseSecurityLock: (() -> ())? = nil
+	if self._securityGuard ~= nil then
+		local secDecision = self._securityGuard:EvaluateEndpointRequest(
+			endpointName,
+			sender,
+			envelope.Payload,
+			envelope.RequestId
+		)
+		if not secDecision.Allowed then
+			local errCode: NetworkErrorCode = secDecision.Code or "FORBIDDEN"
+			-- Reporta motivo interno no servidor sem expor detalhes internos ao cliente.
+			safeReportError(
+				self,
+				self._contracts.CreateError(
+					errCode,
+					secDecision.PublicMessage or "Operacao nao autorizada pelo servidor.",
+					endpointName,
+					secDecision.InternalReason
+				)
+			)
+			return finish(
+				self._contracts.Fail(
+					errCode,
+					secDecision.PublicMessage or "Operacao nao autorizada pelo servidor.",
+					endpointName,
+					nil,
+					envelope.RequestId
+				)
+			)
+		end
+		releaseSecurityLock = secDecision.ReleaseLock
 	end
 
 	local handler = entry.Handler :: EndpointHandler
 	local ok, resultOrErr = pcall(handler, sender, envelope.Payload, envelope.RequestId)
+	if releaseSecurityLock ~= nil then
+		pcall(releaseSecurityLock)
+	end
 	if not ok then
 		-- Reporta detalhe completo no servidor sem vazar detalhes internos para o cliente.
-		self._errorReporter(
+		safeReportError(
+			self,
 			self._contracts.CreateError(
 				"HANDLER_FAILED",
 				`Excecao no handler do endpoint '{endpointName}'.`,
@@ -683,17 +918,20 @@ function ServerMethods.HandleIncoming(
 				tostring(resultOrErr)
 			)
 		)
-		return self._contracts.Fail(
-			"HANDLER_FAILED",
-			"Erro interno ao processar solicitacao.",
-			endpointName,
-			nil,
-			envelope.RequestId
+		return finish(
+			self._contracts.Fail(
+				"HANDLER_FAILED",
+				"Erro interno ao processar solicitacao.",
+				endpointName,
+				nil,
+				envelope.RequestId
+			)
 		)
 	end
 
 	if not self._contracts.IsValidResponse(resultOrErr) then
-		self._errorReporter(
+		safeReportError(
+			self,
 			self._contracts.CreateError(
 				"INVALID_RESPONSE",
 				`Handler do endpoint '{endpointName}' retornou resposta fora do contrato padronizado.`,
@@ -701,25 +939,27 @@ function ServerMethods.HandleIncoming(
 				`tipo recebido: {type(resultOrErr)}`
 			)
 		)
-		return self._contracts.Fail(
-			"INVALID_RESPONSE",
-			"Resposta interna fora do contrato padronizado.",
-			endpointName,
-			nil,
-			envelope.RequestId
+		return finish(
+			self._contracts.Fail(
+				"INVALID_RESPONSE",
+				"Resposta interna fora do contrato padronizado.",
+				endpointName,
+				nil,
+				envelope.RequestId
+			)
 		)
 	end
 
 	local response = resultOrErr :: NetworkResponse
 	if response.RequestId == nil and envelope.RequestId ~= nil then
-		return table.freeze({
+		return finish(table.freeze({
 			Ok = response.Ok,
 			RequestId = envelope.RequestId,
 			Data = response.Data,
 			Error = response.Error,
-		})
+		}))
 	end
-	return response
+	return finish(response)
 end
 
 function ServerMethods.SendToClient(
@@ -855,11 +1095,13 @@ end
 
 function ServerMethods.ClearSenderRateLimit(self: InternalNetworkServer, sender: unknown)
 	local senderKey = self._getSenderKey(sender)
-	if senderKey == nil then
-		return
+	if senderKey ~= nil then
+		for _, endpointBuckets in self._rateBuckets do
+			endpointBuckets[senderKey] = nil
+		end
 	end
-	for _, endpointBuckets in self._rateBuckets do
-		endpointBuckets[senderKey] = nil
+	if self._securityGuard ~= nil then
+		pcall(self._securityGuard.ClearSenderState, self._securityGuard, sender)
 	end
 end
 
@@ -928,6 +1170,8 @@ function NetworkServer.new(
 	local errorReporter: ErrorReporter = function(networkError: NetworkError)
 		warn(contracts.FormatError(networkError))
 	end
+	local operationObserver: OperationObserver? = nil
+	local securityGuard: SecurityGuardApi? = nil
 
 	if options ~= nil then
 		if options.Transport ~= nil then
@@ -942,6 +1186,12 @@ function NetworkServer.new(
 		if options.ErrorReporter ~= nil then
 			errorReporter = options.ErrorReporter
 		end
+		if options.OperationObserver ~= nil then
+			operationObserver = options.OperationObserver
+		end
+		if options.SecurityGuard ~= nil then
+			securityGuard = options.SecurityGuard
+		end
 	end
 
 	local fields: NetworkServerFields = {
@@ -950,6 +1200,8 @@ function NetworkServer.new(
 		_clock = clock,
 		_getSenderKey = getSenderKey,
 		_errorReporter = errorReporter,
+		_operationObserver = operationObserver,
+		_securityGuard = securityGuard,
 		_state = "Idle",
 		_endpoints = {},
 		_endpointOrder = {},

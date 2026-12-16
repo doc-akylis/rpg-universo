@@ -64,8 +64,10 @@ export type ErrorReporter = (coreError: CoreError) -> ()
 export type ServiceContext = {
 	GetService: (serviceName: string) -> ServiceDefinition?,
 	ReportError: ErrorReporter,
-	-- Reservado para configuracao central somente leitura (ARC-005).
+	-- Configuracao central somente leitura (ARC-005).
 	Config: { [string]: unknown }?,
+	-- Logger estruturado opcional injetado na composicao (ARC-006).
+	Logger: unknown?,
 }
 
 export type ServiceDefinition = {
@@ -77,8 +79,10 @@ export type ServiceDefinition = {
 
 export type CoreOptions = {
 	ErrorReporter: ErrorReporter?,
-	-- Reservado para configuracao central (ARC-005); nao implementa ambientes nem feature flags.
+	-- Configuracao central congelada (ARC-005).
 	Config: { [string]: unknown }?,
+	-- Logger estruturado opcional (ARC-006).
+	Logger: unknown?,
 }
 
 export type CoreResult = {
@@ -201,6 +205,18 @@ local function defaultErrorReporter(coreError: CoreError)
 	warn(GameCore.FormatError(coreError))
 end
 
+local function safeReportError(self: InternalGameCore, coreError: CoreError)
+	local ok, reporterErr = pcall(self._errorReporter, coreError)
+	if not ok then
+		pcall(
+			warn,
+			`[GameCore][ErrorReporter] Falha ao reportar erro ({coreError.Code}): {tostring(
+				reporterErr
+			)}`
+		)
+	end
+end
+
 local function reportAndFail(
 	self: InternalGameCore,
 	code: CoreErrorCode,
@@ -210,7 +226,7 @@ local function reportAndFail(
 	detail: string?
 ): CoreResult
 	local coreError = createError(code, phase, serviceName, message, detail)
-	self._errorReporter(coreError)
+	safeReportError(self, coreError)
 	return {
 		Ok = false,
 		Error = coreError,
@@ -368,7 +384,7 @@ function CoreMethods.Init(self: InternalGameCore, explicitOrder: { string }?): C
 		local validatedOrder, orderError = validateExplicitOrder(self, explicitOrder)
 		if orderError ~= nil or validatedOrder == nil then
 			local err = orderError :: CoreError
-			self._errorReporter(err)
+			safeReportError(self, err)
 			return {
 				Ok = false,
 				Error = err,
@@ -462,7 +478,7 @@ function CoreMethods.Stop(self: InternalGameCore): StopResult
 			`Nao e permitido executar Stop no estado '{self._state}'.`,
 			"Stop permitido apenas nos estados 'Initialized', 'Running' ou 'Failed'."
 		)
-		self._errorReporter(coreError)
+		safeReportError(self, coreError)
 		return {
 			Ok = false,
 			Errors = { coreError },
@@ -487,7 +503,7 @@ function CoreMethods.Stop(self: InternalGameCore): StopResult
 						`Falha ao encerrar servico '{serviceName}'.`,
 						tostring(err)
 					)
-					self._errorReporter(coreError)
+					safeReportError(self, coreError)
 					table.insert(errors, coreError)
 				else
 					self._statuses[serviceName] = "Stopped"
@@ -537,6 +553,7 @@ end
 function GameCore.new(options: CoreOptions?): GameCoreInstance
 	local errorReporter: ErrorReporter = defaultErrorReporter
 	local frozenConfig: { [string]: unknown }? = nil
+	local logger: unknown? = nil
 
 	if options ~= nil then
 		if options.ErrorReporter ~= nil then
@@ -544,6 +561,9 @@ function GameCore.new(options: CoreOptions?): GameCoreInstance
 		end
 		if options.Config ~= nil then
 			frozenConfig = cloneFrozenConfig(options.Config)
+		end
+		if options.Logger ~= nil then
+			logger = options.Logger
 		end
 	end
 
@@ -555,6 +575,7 @@ function GameCore.new(options: CoreOptions?): GameCoreInstance
 		end,
 		ReportError = errorReporter,
 		Config = frozenConfig,
+		Logger = logger,
 	})
 
 	local fields: CoreFields = {

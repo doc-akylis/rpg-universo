@@ -69,3 +69,9 @@ jobs:
         run: |
           lune run tests/unit/environment_smoke.luau
           lune run tests/unit/security_validation.luau
+          lune run tests/unit/game_core.luau
+          lune run tests/unit/networking.luau
+          lune run tests/unit/event_bus.luau
+          lune run tests/unit/configuration.luau
+          lune run tests/unit/logging.luau
+          lune run tests/unit/security.luau

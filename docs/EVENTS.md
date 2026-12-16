@@ -2,7 +2,7 @@
 
 Este documento descreve o barramento de eventos interno implementado na **ARC-004**, alinhado ao [`docs/TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (§17), ao [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) (§4, §6–§8) e ao [`docs/DEVELOPMENT_ROADMAP.md`](./DEVELOPMENT_ROADMAP.md) (§5).
 
-> **Status da ARC-004:** `EM DESENVOLVIMENTO` — aguardando revisão final do Codex e validação em sessão no Roblox Studio.
+> **Status da ARC-004:** `APROVADO` — validada em Lune e no Roblox Studio pelo usuário; acoplada ao `Logger` (`ARC-006`) via `ErrorReporter` e `Observer` em `ServerBootstrap.server.luau`.
 
 ---
 
@@ -83,6 +83,5 @@ Idle ──(RegisterEvent)──► Idle ──(Init)──► Initialized ─�
 
 1. **Barramento estritamente síncrono e em memória:** esta entrega entrega eventos apenas dentro do processo do servidor local, de forma síncrona e volátil.
 2. **Sem persistência, repetição durável ou deduplicação global:** conforme [`docs/TECHNICAL_DESIGN.md` §17](./TECHNICAL_DESIGN.md), **eventos críticos não podem depender apenas de uma mensagem temporária em memória sem registro durável**, e **eventos globais exigem estratégia de persistência, repetição segura e deduplicação**. Antes de qualquer uso em gameplay envolvendo consequências persistentes ou sincronização multi-servidor (`Persistence Service` na Fase 2, `World Service` na Fase 6, `Event Service` em fases futuras), esses eventos deverão adotar registro durável fora do escopo da `ARC-004`.
-3. **Sem histórico em memória nem logging estruturado:** não há retenção de histórico de envelopes no `EventBus`; o acoplamento definitivo ao sistema de logging pertence à `ARC-006`.
-4. **Escopos fora desta entrega:** configuração por ambiente e feature flags (`ARC-005`), logging estruturado (`ARC-006`) e políticas de segurança/autorização (`ARC-007`).
-5. **Validação no Roblox Studio:** a lógica do `EventBus` e sua integração ao `GameCore` foram validadas em Lune (`tests/unit/event_bus.luau`); o boot atualizado em [`ServerBootstrap.server.luau`](../src/ServerScriptService/Bootstrap/ServerBootstrap.server.luau) ainda depende de validação em sessão no Roblox Studio.
+3. **Sem histórico em memória próprio:** o `EventBus` não retém histórico de envelopes; em `ServerBootstrap.server.luau`, o `ErrorReporter` e o `Observer` de eventos importantes estão acoplados ao `Logger` (`ARC-006`) conforme a feature flag `EnableImportantEventLogging` (`ARC-005`).
+4. **Validação no Roblox Studio:** o boot da `ARC-004` e o conjunto integrado com `ARC-005`–`ARC-007` foram validados no Roblox Studio pelo usuário.
