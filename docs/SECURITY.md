@@ -96,3 +96,19 @@ Em inspeção à API do GitHub (`2026-12-10`), a branch `main` de `https://githu
 2. Selecionar alvo `main` (ou `Default branch`).
 3. Ativar: **Restrict deletions**, **Block force pushes**, **Require a pull request before merging** e **Require status checks to pass** selecionando os dois checks exatos listados acima.
 4. Salvar e confirmar via consulta `GET https://api.github.com/repos/doc-akylis/rpg-universo/branches/main` que `protected` passou para `true` (ou que o ruleset está ativo em `/rulesets`).
+
+---
+
+## 7. Segurança Inicial de Runtime e Fronteiras (`ARC-007`)
+
+A **ARC-007** estabelece as proteções de fronteira no servidor em [`src/ServerScriptService/Core/SecurityGuard.luau`](../src/ServerScriptService/Core/SecurityGuard.luau), integradas ao [`NetworkServer.luau`](../src/ServerScriptService/Core/NetworkServer.luau), ao [`DevDiagnostics.luau`](../src/ServerScriptService/Core/DevDiagnostics.luau) e ao [`ServerBootstrap.server.luau`](../src/ServerScriptService/Bootstrap/ServerBootstrap.server.luau), alinhadas ao [`docs/TECHNICAL_DESIGN.md`](./TECHNICAL_DESIGN.md) (§14.3 e §19):
+
+1. **Autoridade exclusiva do servidor:** identidade (`UserId`), papéis (`Player`, `Moderator`, `Admin`, `Developer`) e permissões são resolvidos exclusivamente no servidor a partir da configuração server-only (`ServerStorage/ServerOnlyData/ServerConfigDefinitions` via `ServerConfig`), nunca a partir de dados enviados pelo cliente. Em `Production`, privilégio implícito de Studio é bloqueado estruturalmente (`AllowStudioImplicitDevRole = false`).
+2. **Política `default-deny` e proteção de operações sensíveis:**
+   - Endpoints sem política explícita registrada são bloqueados (`FORBIDDEN`) quando `RequireExplicitEndpointPolicy` (ligado a `DefaultDenySensitiveOperations`) está ativo.
+   - Políticas `Privileged` exigem `RequiredRoles`, `RequiredPermissions` ou `Authorize` explícito.
+   - Operações `Sensitive` e `Privileged` aplicam bloqueio automático contra campos autoritativos reservados enviados pelo cliente (`FinalDamage`, `IsAdmin`, `Role`, `SetBalance`, `GrantItems`, etc.), validação de titularidade (`RequireOwnershipField`), validação de estado autoritativo (`ValidateState` — passo 6 do TDD §14.3) e lock anti-reentrância (`PreventReentrancy`, sempre liberado mesmo em exceção).
+3. **Rate limiting em camadas e auditoria sem punição automática:**
+   - Combina rate limit configurável por endpoint (`NetworkServer`, `ARC-003`) com rate limit global configurável por remetente (`SecurityGuard.GlobalRateLimit`).
+   - Violações repetidas são registradas via `Logger` (`ARC-006`) com contexto sanitizado e podem acionar cooldown temporário configurável (`AbuseCooldown`), **sem aplicar banimento automático** e sem fixar parâmetros de moderação ainda em aberto (`DEC-019`).
+4. **Separação estática cliente × servidor:** [`tools/validation/validate_repo.luau`](../tools/validation/validate_repo.luau) inspeciona todos os arquivos `.luau` em `src/ReplicatedStorage/` e `src/StarterPlayer/` (ignorando comentários Luau) e bloqueia referências a serviços ou contêineres exclusivos do servidor (`ServerScriptService`, `ServerStorage`, `ServerOnlyData`, `ServerConfigDefinitions`, `DataStoreService`, `MemoryStoreService`, `MessagingService`, `TeleportService`, `ProcessReceipt`) bem como referências de `Shared` para `StarterPlayerScripts`. A suíte [`tests/unit/security.luau`](../tests/unit/security.luau) valida esses comportamentos em Lune.

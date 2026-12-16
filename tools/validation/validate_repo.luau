@@ -122,6 +122,23 @@ local SECRET_PATTERNS: { { name: string, pattern: string } } = {
 	{ name = "Private key PEM header", pattern = "%-%-%-%-%-BEGIN [A-Z ]*PRIVATE KEY%-%-%-%-%-" },
 }
 
+-- Referencias proibidas em codigo replicado ou do cliente (ARC-007 — separacao cliente/servidor).
+local SERVER_ONLY_REFERENCE_PATTERNS: { { name: string, pattern: string } } = {
+	{ name = "ServerScriptService", pattern = "ServerScriptService" },
+	{ name = "ServerStorage", pattern = "ServerStorage" },
+	{ name = "ServerOnlyData", pattern = "ServerOnlyData" },
+	{ name = "ServerConfigDefinitions", pattern = "ServerConfigDefinitions" },
+	{ name = "DataStoreService", pattern = "DataStoreService" },
+	{ name = "MemoryStoreService", pattern = "MemoryStoreService" },
+	{ name = "MessagingService", pattern = "MessagingService" },
+	{ name = "TeleportService", pattern = "TeleportService" },
+	{ name = "MarketplaceService.ProcessReceipt", pattern = "ProcessReceipt" },
+}
+
+local CLIENT_ONLY_REFERENCE_PATTERNS: { { name: string, pattern: string } } = {
+	{ name = "StarterPlayerScripts", pattern = "StarterPlayerScripts" },
+}
+
 local failures: { string } = {}
 
 local function recordFailure(message: string)
@@ -134,6 +151,49 @@ local function endsWith(text: string, suffix: string): boolean
 		return false
 	end
 	return string.sub(text, #text - #suffix + 1) == suffix
+end
+
+local function startsWith(text: string, prefix: string): boolean
+	if #prefix > #text then
+		return false
+	end
+	return string.sub(text, 1, #prefix) == prefix
+end
+
+local function stripLuauComments(source: string): string
+	-- Remove comentarios de bloco --[=[ ... ]=] e --[[ ... ]] e comentarios de linha -- ...
+	local withoutBlock = string.gsub(source, "%-%-%[(=*)%[.-%]%1%]", "")
+	return string.gsub(withoutBlock, "%-%-[^\r\n]*", "")
+end
+
+local function checkClientServerBoundary(relPath: string, content: string)
+	if not endsWith(string.lower(relPath), ".luau") then
+		return
+	end
+	local isReplicated = startsWith(relPath, "src/ReplicatedStorage/")
+	local isClient = startsWith(relPath, "src/StarterPlayer/")
+	if not isReplicated and not isClient then
+		return
+	end
+
+	local codeOnly = stripLuauComments(content)
+	for _, rule in SERVER_ONLY_REFERENCE_PATTERNS do
+		if string.find(codeOnly, rule.pattern, 1, true) ~= nil then
+			recordFailure(
+				`Violacao de separacao cliente/servidor ({rule.name} referenciado fora do servidor) em: {relPath}`
+			)
+		end
+	end
+
+	if startsWith(relPath, "src/ReplicatedStorage/Shared/") then
+		for _, rule in CLIENT_ONLY_REFERENCE_PATTERNS do
+			if string.find(codeOnly, rule.pattern, 1, true) ~= nil then
+				recordFailure(
+					`Violacao de fronteira Shared ({rule.name} referenciado em Shared) em: {relPath}`
+				)
+			end
+		end
+	end
 end
 
 local function isForbiddenEnvFilename(entryName: string): boolean
@@ -241,6 +301,7 @@ local function scanDirectory(baseRoot: string, relDir: string)
 							recordFailure(`Possivel segredo ({rule.name}) detectado em: {relPath}`)
 						end
 					end
+					checkClientServerBoundary(relPath, content)
 				end
 			end
 		end
